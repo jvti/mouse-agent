@@ -1,0 +1,7 @@
+{
+  "title": "وای‌فای‌های اطراف",
+  "description": "List nearby Wi-Fi networks with signal strength; * marks the connected one.",
+  "keywords": ["وای فای", "وایفای", "وای‌فای", "شبکه", "wifi", "wi-fi", "networks", "wireless"],
+  "command": "nmcli -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan auto",
+  "requires": ["nmcli"]
+}

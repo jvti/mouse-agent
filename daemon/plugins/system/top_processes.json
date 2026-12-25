@@ -1,0 +1,9 @@
+{
+  "title": "پرمصرف‌ترین برنامه‌ها",
+  "description": "Show the programs using the most CPU or memory right now.",
+  "keywords": ["کند", "سنگین", "هنگ", "پردازنده", "سی پی یو", "رم", "برنامه", "پروسس", "cpu", "slow", "processes", "using memory", "task manager"],
+  "params": {
+    "by": {"type": "string", "enum": ["cpu", "memory"], "default": "cpu", "map": {"cpu": "-%cpu", "memory": "-%mem"}}
+  },
+  "command": "ps -eo pid,comm,%cpu,%mem --sort={by} | head -n 12"
+}

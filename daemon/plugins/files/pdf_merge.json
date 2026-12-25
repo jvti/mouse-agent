@@ -1,0 +1,10 @@
+{
+  "title": "یکی کردن PDFها",
+  "description": "Merge every PDF in a folder (in name order) into one merged.pdf in that folder.",
+  "keywords": ["ادغام پی دی اف", "یکی کردن pdf", "merge pdf", "combine pdf"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "cd {path} && ls *.pdf >/dev/null 2>&1 && pdfunite $(ls *.pdf | grep -vx merged.pdf | sed 's/.*/\"&\"/' | xargs -d '\\n' echo) merged.pdf 2>&1 && echo \"Saved $PWD/merged.pdf\"",
+  "requires": ["pdfunite"]
+}

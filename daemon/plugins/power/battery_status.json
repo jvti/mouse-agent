@@ -1,0 +1,7 @@
+{
+  "title": "وضعیت باتری",
+  "description": "Show the battery charge, whether it is charging, and the time left; also wireless mouse/keyboard batteries.",
+  "keywords": ["باتری", "شارژ", "battery", "charge", "charging"],
+  "command": "for d in $(upower -e | grep -v DisplayDevice | grep -Ei 'battery'); do upower -i \"$d\" | grep -E 'model|state|percentage|time to' | sed 's/^ *//'; echo; done",
+  "requires": ["upower"]
+}

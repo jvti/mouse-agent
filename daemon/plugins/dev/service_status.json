@@ -1,0 +1,9 @@
+{
+  "title": "وضعیت یک سرویس",
+  "description": "Show the state of a systemd service (system or user) and its latest log lines.",
+  "keywords": ["سرویس", "systemd", "service", "daemon status"],
+  "params": {
+    "name": {"type": "string", "pattern": "[A-Za-z0-9@._:-]{1,100}"}
+  },
+  "command": "systemctl status --no-pager -n 8 {name} 2>/dev/null || systemctl --user status --no-pager -n 8 {name}"
+}

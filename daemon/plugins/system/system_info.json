@@ -1,0 +1,7 @@
+{
+  "title": "مشخصات سیستم",
+  "description": "Show this computer's model, OS version, kernel and how long it has been on.",
+  "keywords": ["مشخصات", "سیستم عامل", "نسخه", "ورژن", "کرنل", "روشنه", "system info", "os version", "kernel", "uptime", "specs"],
+  "command": "hostnamectl | grep -E 'Operating|Kernel|Hardware|Firmware Version'; echo \"CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //')\"; echo \"Up: $(uptime -p)\"",
+  "requires": ["hostnamectl"]
+}

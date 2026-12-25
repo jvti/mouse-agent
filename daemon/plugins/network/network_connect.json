@@ -1,0 +1,11 @@
+{
+  "title": "وصل شدن به شبکه یا VPN",
+  "description": "Connect to a saved network (Wi-Fi or VPN) by name. New Wi-Fi networks that need a password must be joined by the user.",
+  "keywords": ["وصل", "کانکت", "وای فای", "وایفای", "شبکه", "وی پی ان", "فیلترشکن", "connect", "join", "vpn", "network"],
+  "params": {
+    "name": {"type": "string", "description": "the saved connection's name, see network_status"}
+  },
+  "command": "nmcli connection up id {name}",
+  "requires": ["nmcli"],
+  "timeout": 60
+}

@@ -1,0 +1,7 @@
+{
+  "title": "وضعیت VPN",
+  "description": "List the active network connections, including VPNs.",
+  "keywords": ["وی پی ان", "فیلترشکن", "vpn", "connections"],
+  "command": "nmcli -t -f NAME,TYPE,DEVICE connection show --active",
+  "requires": ["nmcli"]
+}

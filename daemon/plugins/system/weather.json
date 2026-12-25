@@ -1,0 +1,10 @@
+{
+  "title": "آب‌وهوا",
+  "description": "Today's weather for a city (asks wttr.in).",
+  "keywords": ["هوا", "آب و هوا", "دما", "بارون", "weather", "temperature outside", "forecast"],
+  "params": {
+    "city": {"type": "string", "pattern": "[^/?#&\\s][^/?#&]{0,60}", "default": "Tehran"}
+  },
+  "command": "curl -s --max-time 10 \"wttr.in/$(printf %s {city} | sed 's/ /+/g')?format=%l:+%c+%t+(feels+%f),+wind+%w,+humidity+%h&lang=fa\"; echo",
+  "requires": ["curl"]
+}

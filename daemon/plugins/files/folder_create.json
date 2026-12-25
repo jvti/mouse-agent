@@ -1,0 +1,9 @@
+{
+  "title": "ساختن پوشه",
+  "description": "Create a folder (and any missing parent folders).",
+  "keywords": ["پوشه بساز", "فولدر بساز", "پوشه جدید", "فولدر جدید", "new folder", "make folder", "create folder", "mkdir"],
+  "params": {
+    "path": {"type": "path", "description": "e.g. ~/Documents/Taxes"}
+  },
+  "command": "mkdir -p -- {path} && realpath -- {path}"
+}

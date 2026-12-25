@@ -1,0 +1,8 @@
+{
+  "title": "قفل کردن صفحه",
+  "description": "Lock the screen now.",
+  "keywords": ["قفل", "لاک", "lock", "lock screen"],
+  "command": "loginctl lock-session",
+  "requires": ["loginctl"],
+  "done": "Locked."
+}

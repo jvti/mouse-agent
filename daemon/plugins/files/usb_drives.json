@@ -1,0 +1,6 @@
+{
+  "title": "فهرست فلش‌ها",
+  "description": "List the removable drives (USB sticks, SD cards, external disks) and where they are mounted.",
+  "keywords": ["فلش", "یو اس بی", "هارد اکسترنال", "رم ریدر", "مموری کارت", "usb", "flash drive", "external drive", "sd card", "removable"],
+  "command": "lsblk -o NAME,LABEL,SIZE,MOUNTPOINTS,TRAN,RM | awk 'NR==1 || $0 ~ / 1$/ || $0 ~ /usb/'"
+}

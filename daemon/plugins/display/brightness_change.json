@@ -1,0 +1,10 @@
+{
+  "title": "کم و زیاد کردن نور صفحه",
+  "description": "Make the screen brighter (positive step) or dimmer (negative step), in percent.",
+  "keywords": ["نور", "روشنایی", "برایتنس", "کم نور", "پرنور", "brightness", "brighter", "dimmer", "dim"],
+  "params": {
+    "step": {"type": "integer", "minimum": -100, "maximum": 100, "description": "e.g. 10 or -10"}
+  },
+  "command": "d=$(ls /sys/class/backlight | head -n1); [ -n \"$d\" ] || { echo 'This screen has no adjustable backlight.'; exit 1; }; m=$(cat /sys/class/backlight/$d/max_brightness); c=$(cat /sys/class/backlight/$d/brightness); n=$(( c + m * {step} / 100 )); lo=$(( m / 20 )); [ $n -lt $lo ] && n=$lo; [ $n -gt $m ] && n=$m; busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu backlight \"$d\" $n && echo \"Brightness is now $(( n * 100 / m ))%.\"",
+  "requires": ["busctl"]
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Mouse Agent (Claude computer-use daemon for the GNOME extension)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+EnvironmentFile=-%h/.config/mouse-agent/env
+ExecStart=%h/.local/share/mouse-agent/venv/bin/python %h/.local/share/mouse-agent/mouse_agent.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

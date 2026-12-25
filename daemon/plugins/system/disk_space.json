@@ -1,0 +1,6 @@
+{
+  "title": "فضای دیسک",
+  "description": "Show free and used space on each disk.",
+  "keywords": ["فضا", "فضای خالی", "دیسک", "هارد", "حافظه", "جا", "disk", "space", "storage", "free space"],
+  "command": "df -h -x tmpfs -x devtmpfs -x efivarfs -x squashfs -x overlay --output=target,size,used,avail,pcent"
+}

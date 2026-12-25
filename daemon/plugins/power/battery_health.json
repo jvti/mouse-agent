@@ -1,0 +1,7 @@
+{
+  "title": "سلامت باتری",
+  "description": "Show the battery's health: capacity compared to new, charge cycles.",
+  "keywords": ["سلامت باتری", "عمر باتری", "battery health", "battery capacity"],
+  "command": "upower -i \"$(upower -e | grep -m1 BAT)\" | grep -E 'state|percentage|capacity|energy-full|charge-cycles|time to'",
+  "requires": ["upower"]
+}

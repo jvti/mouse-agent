@@ -1,0 +1,9 @@
+{
+  "title": "پیدا کردن برنامهٔ در حال اجرا",
+  "description": "Find running programs by name, with their process ids.",
+  "keywords": ["پروسه", "در حال اجرا", "اجرا میشه", "process", "running", "pid"],
+  "params": {
+    "name": {"type": "string"}
+  },
+  "command": "pgrep -ail -- {name} | head -n 20 || echo 'Not running.'"
+}

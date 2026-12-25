@@ -1,0 +1,7 @@
+{
+  "title": "ذخیرهٔ اسکرین‌شات",
+  "description": "Take a screenshot of the whole screen and save it in the Pictures folder.",
+  "keywords": ["اسکرین شات بگیر", "عکس از صفحه", "screenshot", "screen capture"],
+  "command": "d=\"$(xdg-user-dir PICTURES 2>/dev/null || echo \"$HOME/Pictures\")/Screenshots\"; mkdir -p \"$d\"; f=\"$d/Screenshot $(date +%Y-%m-%d\\ %H-%M-%S).png\"; gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot false true \"$f\" >/dev/null && echo \"Saved $f\"",
+  "requires": ["gdbus"]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "خاموش کردن سیستم",
+  "description": "Shut the computer down.",
+  "keywords": ["کامپیوتر رو خاموش", "کامپیوترو خاموش", "سیستم رو خاموش", "سیستمو خاموش", "لپتاپ رو خاموش", "لپتاپو خاموش", "خاموش شو", "شات دان", "شاتدان", "shutdown", "shut down", "power off", "turn off the computer"],
+  "command": "systemctl poweroff",
+  "requires": ["systemctl"],
+  "ask": "سیستم رو خاموش کنم؟",
+  "confirm": true,
+  "done": "Shutting down."
+}

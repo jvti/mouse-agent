@@ -1,0 +1,10 @@
+{
+  "title": "عوض کردن پس‌زمینه",
+  "description": "Use an image file as the desktop background.",
+  "keywords": ["والپیپر", "پس زمینه", "پس‌زمینه", "تصویر زمینه", "عکس زمینه", "wallpaper", "background"],
+  "params": {
+    "path": {"type": "path", "description": "the image file"}
+  },
+  "command": "f=$(realpath -e -- {path}) || exit 1; gsettings set org.gnome.desktop.background picture-uri \"file://$f\" && gsettings set org.gnome.desktop.background picture-uri-dark \"file://$f\" && echo \"Background set to $f.\"",
+  "requires": ["gsettings", "realpath"]
+}

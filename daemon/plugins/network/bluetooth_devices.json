@@ -1,0 +1,8 @@
+{
+  "title": "دستگاه‌های بلوتوث",
+  "description": "List paired Bluetooth devices and which are connected.",
+  "keywords": ["بلوتوث", "بلوتوس", "هدفون", "هندزفری", "ایرپاد", "bluetooth", "paired", "headphones", "earbuds"],
+  "command": "bluetoothctl devices Paired | while read -r _ mac name; do c=$(bluetoothctl info \"$mac\" | grep -m1 Connected | awk '{print $2}'); echo \"$name ($mac) connected: $c\"; done",
+  "requires": ["bluetoothctl"],
+  "timeout": 20
+}

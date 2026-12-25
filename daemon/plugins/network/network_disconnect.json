@@ -1,0 +1,10 @@
+{
+  "title": "قطع شبکه یا VPN",
+  "description": "Disconnect a network connection (Wi-Fi or VPN) by its name.",
+  "keywords": ["قطع", "دیسکانکت", "وی پی ان", "فیلترشکن", "disconnect", "vpn"],
+  "params": {
+    "name": {"type": "string"}
+  },
+  "command": "nmcli connection down id {name}",
+  "requires": ["nmcli"]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "روشن و خاموش کردن بلوتوث",
+  "description": "Turn Bluetooth on or off.",
+  "keywords": ["بلوتوث", "بلوتوس", "bluetooth"],
+  "params": {
+    "state": {"type": "string", "enum": ["on", "off"], "map": {"on": "on", "off": "off"}}
+  },
+  "command": "[ {state} = on ] && rfkill unblock bluetooth; sleep 1; bluetoothctl power {state}",
+  "requires": ["bluetoothctl", "rfkill"],
+  "timeout": 20
+}

@@ -1,0 +1,10 @@
+{
+  "title": "حالت هواپیما",
+  "description": "Airplane mode: on turns off all radios (Wi-Fi, Bluetooth, mobile), off turns them back on.",
+  "keywords": ["حالت پرواز", "هواپیما", "airplane", "flight mode", "aeroplane"],
+  "params": {
+    "state": {"type": "string", "enum": ["on", "off"], "map": {"on": "block", "off": "unblock"}}
+  },
+  "command": "rfkill {state} all && rfkill list | grep -E '^[0-9]|Soft'",
+  "requires": ["rfkill"]
+}

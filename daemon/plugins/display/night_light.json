@@ -1,0 +1,11 @@
+{
+  "title": "نور شب",
+  "description": "Turn Night Light (warmer screen colors, less blue light) on or off.",
+  "keywords": ["نور شب", "نایت لایت", "نور آبی", "گرم", "چشم", "night light", "blue light", "warm"],
+  "params": {
+    "state": {"type": "boolean"}
+  },
+  "command": "gsettings set org.gnome.settings-daemon.plugins.color night-light-enabled {state}",
+  "requires": ["gsettings"],
+  "done": "Night Light: {state}."
+}

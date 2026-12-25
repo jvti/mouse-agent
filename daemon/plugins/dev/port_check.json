@@ -1,0 +1,10 @@
+{
+  "title": "چه برنامه‌ای پورت را گرفته",
+  "description": "Show which program is using a TCP port.",
+  "keywords": ["پورت", "کی رو پورت", "port in use", "which port"],
+  "params": {
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+  },
+  "command": "ss -ltnpH \"sport = :{port}\" | grep . || echo 'Nothing is listening on port {port}.'",
+  "requires": ["ss"]
+}

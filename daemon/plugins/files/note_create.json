@@ -1,0 +1,11 @@
+{
+  "title": "نوشتن یادداشت",
+  "description": "Write a text note to a file in the Documents folder (adds to it if it exists) and return its path.",
+  "keywords": ["یادداشت", "نوت", "بنویس", "لیست خرید", "note", "write down", "jot"],
+  "params": {
+    "name": {"type": "string", "pattern": "[^/\\\\]{1,80}", "description": "file name without .txt"},
+    "text": {"type": "string"},
+    "open": {"type": "boolean", "default": false, "description": "also open it in the text editor"}
+  },
+  "command": "dir=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documents\"); mkdir -p \"$dir\"; f=\"$dir/\"{name}\".txt\"; printf '%s\\n' {text} >> \"$f\" && echo \"Saved in $f\"; if {open}; then setsid -f xdg-open \"$f\" >/dev/null 2>&1; fi"
+}

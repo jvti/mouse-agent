@@ -1,0 +1,11 @@
+{
+  "title": "تنظیم بلندی صدا",
+  "description": "Set the speaker volume to a percent (100 is normal full volume) and unmute.",
+  "keywords": ["صدا", "ولوم", "بلندی صدا", "درصد", "volume", "sound", "percent"],
+  "params": {
+    "percent": {"type": "integer", "minimum": 0, "maximum": 150}
+  },
+  "command": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ {percent}% && wpctl set-mute @DEFAULT_AUDIO_SINK@ 0",
+  "requires": ["wpctl"],
+  "done": "Volume set to {percent}%."
+}

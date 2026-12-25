@@ -1,0 +1,12 @@
+{
+  "title": "تایمر",
+  "description": "Set a timer/reminder: after this many minutes, show a notification with the message and play a sound.",
+  "keywords": ["تایمر", "یادآوری", "یادم بنداز", "یادم بیار", "دقیقه دیگه", "زنگ", "آلارم", "timer", "remind", "reminder", "alarm", "minutes"],
+  "params": {
+    "minutes": {"type": "number", "minimum": 0.1, "maximum": 1440},
+    "message": {"type": "string", "default": "Time is up"}
+  },
+  "command": "setsid -f bash -c 'sleep \"$1\"m; notify-send -u critical -a \"${MOUSE_AGENT_NAME:-دستیار}\" \"⏰ ${MOUSE_AGENT_NAME:-دستیار}\" \"$2\"; pw-play /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null' _ {minutes} {message} >/dev/null 2>&1",
+  "requires": ["notify-send", "setsid"],
+  "done": "Timer set for {minutes} minutes."
+}

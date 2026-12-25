@@ -1,0 +1,13 @@
+# Models and downloads (about 16 GB); install.sh brings them back.
+/deps/*
+!/deps/Modelfile.mouse-agent-e4b
+!/deps/ollama-serve.sh
+
+__pycache__/
+*.pyc
+gschemas.compiled
+
+# Keys and settings of this computer belong in ~/.config/mouse-agent.
+.env
+env
+models.json

@@ -1,0 +1,13 @@
+{
+  "title": "حذف برنامه",
+  "description": "Uninstall a software package with dnf (asks for the admin password).",
+  "keywords": ["حذف برنامه", "پاک کردن برنامه", "آنینستال", "uninstall", "remove package"],
+  "params": {
+    "name": {"type": "string", "pattern": "[A-Za-z0-9][A-Za-z0-9._+-]{0,80}"}
+  },
+  "command": "pkexec dnf remove -y {name}",
+  "requires": ["dnf", "pkexec"],
+  "ask": "برنامهٔ {name} رو حذف کنم؟",
+  "confirm": true,
+  "timeout": 300
+}

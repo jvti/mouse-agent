@@ -1,0 +1,11 @@
+{
+  "title": "دانلود فایل",
+  "description": "Download a file from a web address into the Downloads folder.",
+  "keywords": ["دانلود کن", "دانلود", "download", "fetch file"],
+  "params": {
+    "url": {"type": "string", "pattern": "https?://[^\\s]{1,2000}"}
+  },
+  "command": "cd \"$(xdg-user-dir DOWNLOAD 2>/dev/null || echo \"$HOME/Downloads\")\" && curl -sS -L --fail -O -J {url} && echo \"Saved in $PWD: $(ls -t | head -n 1)\"",
+  "requires": ["curl"],
+  "timeout": 3600
+}

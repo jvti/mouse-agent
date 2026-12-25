@@ -1,0 +1,7 @@
+{
+  "title": "آی‌پی اینترنتی",
+  "description": "Show the public IP address the internet sees (asks ifconfig.me).",
+  "keywords": ["آی پی عمومی", "آی پی اینترنت", "public ip", "external ip", "vpn"],
+  "command": "curl -s --max-time 8 https://ifconfig.me; echo",
+  "requires": ["curl"]
+}

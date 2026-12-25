@@ -1,0 +1,10 @@
+{
+  "title": "حجم پوشه",
+  "description": "Show how much space a folder takes and its biggest items.",
+  "keywords": ["حجم", "اندازه پوشه", "اندازه فولدر", "چقدر جا", "بزرگترین", "folder size", "how big", "biggest files", "size of"],
+  "params": {
+    "path": {"type": "path", "description": "a folder, e.g. ~/Downloads"}
+  },
+  "command": "du -sh -- {path} && echo && du -ah --max-depth=1 -- {path} 2>/dev/null | sort -rh | sed -n '2,13p'",
+  "timeout": 120
+}

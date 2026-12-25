@@ -1,0 +1,9 @@
+{
+  "uuid": "mouse-agent@local",
+  "name": "Mouse Agent",
+  "description": "Turns the mouse into a Claude-driven agent. Press the shortcut, type a command next to the pointer, and Claude carries it out.",
+  "shell-version": ["48", "49", "50", "51"],
+  "session-modes": ["user", "unlock-dialog"],
+  "settings-schema": "org.gnome.shell.extensions.mouse-agent",
+  "version": 1
+}

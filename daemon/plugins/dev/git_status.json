@@ -1,0 +1,10 @@
+{
+  "title": "وضعیت مخزن گیت",
+  "description": "Show a git repository's branch, changed files and last commits.",
+  "keywords": ["گیت", "کامیت", "تغییرات پروژه", "git", "commits", "repo status"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "git -C {path} status -sb && echo && git -C {path} log --oneline -n 5",
+  "requires": ["git"]
+}

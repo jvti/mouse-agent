@@ -1,0 +1,11 @@
+{
+  "title": "چک‌سام فایل",
+  "description": "Compute a file's SHA-256 (or MD5) checksum, e.g. to verify a download.",
+  "keywords": ["چک سام", "هش", "sha256", "md5", "checksum", "verify download"],
+  "params": {
+    "path": {"type": "path"},
+    "kind": {"type": "string", "enum": ["sha256", "md5"], "default": "sha256"}
+  },
+  "command": "{kind}sum {path}",
+  "timeout": 600
+}

@@ -1,0 +1,6 @@
+{
+  "title": "دیدن نور صفحه",
+  "description": "Show the current screen brightness in percent.",
+  "keywords": ["نور", "روشنایی", "brightness"],
+  "command": "d=$(ls /sys/class/backlight | head -n1); [ -n \"$d\" ] || { echo 'This screen has no adjustable backlight.'; exit 1; }; echo \"Brightness: $(( $(cat /sys/class/backlight/$d/brightness) * 100 / $(cat /sys/class/backlight/$d/max_brightness) ))%\""
+}

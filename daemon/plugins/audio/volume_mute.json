@@ -1,0 +1,10 @@
+{
+  "title": "بی‌صدا کردن",
+  "description": "Mute or unmute the speakers.",
+  "keywords": ["صدا", "بی‌صدا", "بیصدا", "قطع صدا", "صدا رو ببند", "سایلنت", "میوت", "mute", "unmute", "silent", "sound off"],
+  "params": {
+    "state": {"type": "string", "enum": ["on", "off", "toggle"], "description": "on = muted", "map": {"on": "1", "off": "0", "toggle": "toggle"}}
+  },
+  "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ {state} && wpctl get-volume @DEFAULT_AUDIO_SINK@",
+  "requires": ["wpctl"]
+}

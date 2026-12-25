@@ -1,0 +1,10 @@
+{
+  "title": "بررسی بالا بودن سایت",
+  "description": "Check whether a website responds, with its HTTP status.",
+  "keywords": ["سایت بالاست", "سایت باز میشه", "سایت", "website up", "site down", "http status"],
+  "params": {
+    "url": {"type": "string", "pattern": "https?://[^\\s]{1,500}"}
+  },
+  "command": "curl -sS -I -L --max-time 15 {url} 2>&1 | grep -iE '^HTTP/' | tail -n 1 || echo 'No answer.'",
+  "requires": ["curl"]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "جست‌وجوی برنامه برای نصب",
+  "description": "Search the installable packages (dnf and Flathub) by name.",
+  "keywords": ["پیدا کن برنامه", "برنامه", "نصب", "search package", "find app", "install"],
+  "params": {
+    "query": {"type": "string", "pattern": "[A-Za-z0-9 ._+-]{2,60}"}
+  },
+  "command": "dnf search -q -C {query} 2>/dev/null | head -n 15; command -v flatpak >/dev/null && flatpak search --columns=name,application {query} 2>/dev/null | head -n 8; true",
+  "timeout": 120
+}

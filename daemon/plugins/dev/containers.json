@@ -1,0 +1,7 @@
+{
+  "title": "فهرست کانتینرها",
+  "description": "List podman containers, running and stopped.",
+  "keywords": ["کانتینر", "داکر", "پادمن", "container", "docker", "podman"],
+  "command": "podman ps -a --format '{{.Names}}\\t{{.Status}}\\t{{.Image}}'",
+  "requires": ["podman"]
+}

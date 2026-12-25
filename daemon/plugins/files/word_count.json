@@ -1,0 +1,9 @@
+{
+  "title": "شمردن کلمه‌ها",
+  "description": "Count the lines, words and characters of a text file.",
+  "keywords": ["تعداد کلمات", "کلمه", "خط", "word count", "lines"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "wc -l -w -m {path}"
+}

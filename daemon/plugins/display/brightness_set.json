@@ -1,0 +1,11 @@
+{
+  "title": "تنظیم نور صفحه",
+  "description": "Set the screen brightness to a percent.",
+  "keywords": ["نور", "روشنایی", "برایتنس", "درصد", "brightness", "screen light", "percent"],
+  "params": {
+    "percent": {"type": "integer", "minimum": 5, "maximum": 100}
+  },
+  "command": "d=$(ls /sys/class/backlight | head -n1); [ -n \"$d\" ] || { echo 'This screen has no adjustable backlight.'; exit 1; }; m=$(cat /sys/class/backlight/$d/max_brightness); busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu backlight \"$d\" $(( m * {percent} / 100 ))",
+  "requires": ["busctl"],
+  "done": "Brightness set to {percent}%."
+}

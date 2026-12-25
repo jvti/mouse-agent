@@ -1,0 +1,10 @@
+{
+  "title": "خالی کردن سطل زباله",
+  "description": "Empty the Trash for good.",
+  "keywords": ["سطل زباله", "زباله", "خالی کن", "empty trash", "trash"],
+  "command": "gio trash --empty",
+  "requires": ["gio"],
+  "ask": "سطل زباله رو برای همیشه خالی کنم؟",
+  "confirm": true,
+  "done": "The Trash is empty."
+}

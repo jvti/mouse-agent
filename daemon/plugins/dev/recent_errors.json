@@ -1,0 +1,6 @@
+{
+  "title": "خطاهای اخیر سیستم",
+  "description": "Show the latest error messages from the system log since boot.",
+  "keywords": ["خطاهای سیستم", "لاگ", "ارور", "errors", "journal", "logs"],
+  "command": "journalctl -b -p 3 --no-pager -n 25 -o short-monotonic 2>&1 | tail -n 25"
+}

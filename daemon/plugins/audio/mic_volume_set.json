@@ -1,0 +1,11 @@
+{
+  "title": "تنظیم صدای میکروفون",
+  "description": "Set the microphone input volume to a percent.",
+  "keywords": ["میکروفون", "میکروفن", "mic", "microphone", "input volume"],
+  "params": {
+    "percent": {"type": "integer", "minimum": 0, "maximum": 150}
+  },
+  "command": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SOURCE@ {percent}%",
+  "requires": ["wpctl"],
+  "done": "Microphone volume set to {percent}%."
+}

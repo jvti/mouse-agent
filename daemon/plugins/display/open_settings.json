@@ -1,0 +1,11 @@
+{
+  "title": "باز کردن تنظیمات سیستم",
+  "description": "Open a page of the Settings app.",
+  "keywords": ["تنظیمات", "ستینگ", "settings", "control center", "preferences"],
+  "params": {
+    "page": {"type": "string", "enum": ["wifi", "network", "bluetooth", "display", "sound", "power", "background", "keyboard", "mouse", "printers", "notifications", "applications", "privacy", "search", "multitasking", "sharing", "online-accounts", "universal-access", "color", "system", "wellbeing"]}
+  },
+  "command": "setsid -f gnome-control-center {page} >/dev/null 2>&1",
+  "requires": ["gnome-control-center", "setsid"],
+  "done": "Opened the {page} settings."
+}

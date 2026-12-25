@@ -1,0 +1,10 @@
+{
+  "title": "خواب رفتن سیستم",
+  "description": "Put the computer to sleep (suspend).",
+  "keywords": ["خواب", "اسلیپ", "ساسپند", "تعلیق", "sleep", "suspend"],
+  "command": "systemctl suspend",
+  "requires": ["systemctl"],
+  "ask": "سیستم رو بخوابونم؟",
+  "confirm": true,
+  "done": "Suspending."
+}

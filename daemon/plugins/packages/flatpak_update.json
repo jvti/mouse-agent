@@ -1,0 +1,10 @@
+{
+  "title": "به‌روزرسانی برنامه‌های فلت‌پک",
+  "description": "Update the installed Flatpak apps.",
+  "keywords": ["آپدیت فلت پک", "بروزرسانی برنامه‌ها", "flatpak", "update apps"],
+  "command": "flatpak update -y --noninteractive 2>&1 | tail -n 15",
+  "requires": ["flatpak"],
+  "ask": "برنامه‌های Flatpak رو به‌روز کنم؟",
+  "confirm": true,
+  "timeout": 3600
+}

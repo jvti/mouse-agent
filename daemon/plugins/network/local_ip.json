@@ -1,0 +1,6 @@
+{
+  "title": "آی‌پی این کامپیوتر",
+  "description": "Show this computer's IP addresses on the local network.",
+  "keywords": ["آی پی", "ip", "ip address", "local ip"],
+  "command": "ip -brief address | grep -v '^lo'"
+}

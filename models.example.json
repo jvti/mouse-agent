@@ -1,0 +1,38 @@
+{
+  "gemma": {
+    "base_url": "http://localhost:11434/v1",
+    "model": "mouse-agent-e4b",
+    "coordinates": "0-1000",
+    "extra": {
+      "reasoning_effort": "low",
+      "temperature": 0.5,
+      "top_p": 0.9
+    }
+  },
+  "gemma-small": {
+    "base_url": "http://localhost:11434/v1",
+    "model": "gemma4:e2b",
+    "coordinates": "0-1000",
+    "extra": {
+      "reasoning_effort": "low",
+      "temperature": 0.5,
+      "top_p": 0.9
+    }
+  },
+  "gemini": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "gemini-4-hydrogen",
+    "fallbacks": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite"
+    ],
+    "api_key_env": "GEMINI_API_KEY",
+    "coordinates": "0-1000",
+    "extra": {
+      "reasoning_effort": "low"
+    },
+    "talk_extra": {
+      "reasoning_effort": "low"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "درصد باتری در نوار بالا",
+  "description": "Show or hide the battery percentage in the top bar.",
+  "keywords": ["درصد باتری", "باتری", "battery percentage", "battery percent"],
+  "params": {
+    "state": {"type": "boolean"}
+  },
+  "command": "gsettings set org.gnome.desktop.interface show-battery-percentage {state}",
+  "requires": ["gsettings"],
+  "done": "Battery percentage shown: {state}."
+}

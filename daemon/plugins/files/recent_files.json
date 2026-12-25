@@ -1,0 +1,9 @@
+{
+  "title": "فایل‌های تازه",
+  "description": "List files in the home folder changed in the last few hours, newest first (hidden folders skipped).",
+  "keywords": ["فایل‌های اخیر", "اخیرا", "آخرین فایل", "تازه", "امروز ذخیره", "recent files", "recently", "modified"],
+  "params": {
+    "hours": {"type": "integer", "minimum": 1, "maximum": 720, "default": 24}
+  },
+  "command": "find ~ -xdev \\( -name '.*' -o -name node_modules -o -name __pycache__ \\) -prune -o -type f -newermt \"-{hours} hours\" -printf '%TY-%Tm-%Td %TH:%TM  %p\\n' 2>/dev/null | sort -r | head -n 30"
+}

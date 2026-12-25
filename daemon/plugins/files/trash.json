@@ -1,0 +1,12 @@
+{
+  "title": "انداختن در سطل زباله",
+  "description": "Move a file or folder to the Trash (it can be restored from there).",
+  "keywords": ["سطل زباله", "زباله", "پاک کن", "حذف کن", "delete", "trash", "remove file"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "gio trash -- {path} && echo 'Moved to the Trash.'",
+  "requires": ["gio"],
+  "ask": "{path} رو بندازم تو سطل زباله؟",
+  "confirm": true
+}

@@ -1,0 +1,11 @@
+{
+  "title": "روشن و خاموش کردن وای‌فای",
+  "description": "Turn Wi-Fi on or off.",
+  "keywords": ["وای فای", "وایفای", "وای‌فای", "اینترنت", "wifi", "wi-fi", "wireless"],
+  "params": {
+    "state": {"type": "string", "enum": ["on", "off"]}
+  },
+  "command": "nmcli radio wifi {state}",
+  "requires": ["nmcli"],
+  "done": "Wi-Fi {state}."
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Ollama for Mouse Agent (local models in deps/ollama-models)
+After=network-online.target
+
+[Service]
+# @DEPS@ is replaced with the project's deps folder by install.sh.
+ExecStart="@DEPS@/ollama-serve.sh"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

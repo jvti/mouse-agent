@@ -1,0 +1,6 @@
+{
+  "title": "فهرست یادداشت‌ها",
+  "description": "List the notes written with note_create (text files in Documents), newest first.",
+  "keywords": ["یادداشت‌ها", "نوت‌ها", "یادداشتام", "notes", "my notes"],
+  "command": "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documents\"); found=$(ls -t \"$d\"/*.txt 2>/dev/null | head -n 20); if [ -n \"$found\" ]; then echo \"$found\"; else echo 'No notes yet.'; fi"
+}

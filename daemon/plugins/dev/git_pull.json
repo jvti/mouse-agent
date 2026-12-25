@@ -1,0 +1,11 @@
+{
+  "title": "گرفتن تغییرهای گیت",
+  "description": "Pull the latest changes in a git repository.",
+  "keywords": ["پول", "آپدیت پروژه", "git pull", "pull"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "git -C {path} pull --ff-only 2>&1",
+  "requires": ["git"],
+  "timeout": 300
+}

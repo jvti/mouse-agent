@@ -1,0 +1,9 @@
+{
+  "title": "مشخصات فایل",
+  "description": "Show a file's type, size and dates.",
+  "keywords": ["مشخصات فایل", "حجم فایل", "نوع فایل", "file info", "file size"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "file -b {path}; stat --printf 'size: %s bytes\\nmodified: %y\\nowner: %U  permissions: %A\\n' {path}"
+}

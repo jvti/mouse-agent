@@ -1,0 +1,12 @@
+{
+  "title": "فشرده کردن",
+  "description": "Pack a file or folder into a .zip or .tar.gz next to it.",
+  "keywords": ["فشرده", "زیپ", "آرشیو", "compress", "zip", "archive", "tar"],
+  "params": {
+    "path": {"type": "path"},
+    "format": {"type": "string", "enum": ["zip", "tar.gz"], "default": "zip"}
+  },
+  "command": "cd \"$(dirname {path})\" && n=\"$(basename {path})\" && if [ {format} = zip ]; then zip -qr \"$n.zip\" \"$n\"; else tar -czf \"$n.tar.gz\" \"$n\"; fi && echo \"Created $PWD/$n.\"{format}",
+  "requires": ["zip", "tar"],
+  "timeout": 1800
+}

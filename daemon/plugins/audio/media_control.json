@@ -1,0 +1,10 @@
+{
+  "title": "پخش، توقف و آهنگ بعدی",
+  "description": "Play/pause, next or previous track in the running media player (music, video, browser).",
+  "keywords": ["آهنگ", "موزیک", "موسیقی", "پخش", "توقف", "مکث", "بعدی", "قبلی", "ویدیو", "فیلم", "music", "song", "track", "play", "pause", "next", "previous", "media"],
+  "params": {
+    "action": {"type": "string", "enum": ["play_pause", "play", "pause", "next", "previous", "stop"], "map": {"play_pause": "PlayPause", "play": "Play", "pause": "Pause", "next": "Next", "previous": "Previous", "stop": "Stop"}}
+  },
+  "command": "p=$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ListNames | grep -o \"org.mpris.MediaPlayer2[^']*\" | head -n1); [ -n \"$p\" ] || { echo 'No media player is running.'; exit 1; }; gdbus call --session --dest \"$p\" --object-path /org/mpris/MediaPlayer2 --method org.mpris.MediaPlayer2.Player.{action} >/dev/null && echo \"Done (${p#org.mpris.MediaPlayer2.}).\"",
+  "requires": ["gdbus"]
+}

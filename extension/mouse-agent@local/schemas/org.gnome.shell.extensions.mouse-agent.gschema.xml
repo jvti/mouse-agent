@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.mouse-agent" path="/org/gnome/shell/extensions/mouse-agent/">
+    <key name="toggle-session" type="as">
+      <default><![CDATA[['<Control><Super>a']]]></default>
+      <summary>Open the box; with it open, close it and end its session</summary>
+    </key>
+    <key name="new-box" type="as">
+      <default><![CDATA[['<Control><Super>n']]]></default>
+      <summary>One more box, a session of its own, beside the open ones</summary>
+    </key>
+    <key name="hold-to-talk" type="as">
+      <default><![CDATA[['<Control>space']]]></default>
+      <summary>Held in any app while Mouse Agent waits at the bottom, it comes to the pointer and listens; empty turns this off</summary>
+    </key>
+    <key name="hold-ms" type="i">
+      <range min="150" max="1500"/>
+      <default>350</default>
+      <summary>How long space is held in the box before the microphone turns on, in ms</summary>
+    </key>
+  </schema>
+</schemalist>

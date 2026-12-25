@@ -1,0 +1,6 @@
+{
+  "title": "دماها",
+  "description": "Show CPU, GPU and other temperatures and fan speeds.",
+  "keywords": ["دما", "داغ", "گرم", "حرارت", "فن", "temperature", "temp", "hot", "fan"],
+  "command": "sensors 2>/dev/null | grep -E '°C|RPM' | sed 's/ *(.*//'; command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,temperature.gpu --format=csv,noheader | sed 's/^/GPU: /;s/$/ °C/'; true"
+}

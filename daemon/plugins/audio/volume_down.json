@@ -1,0 +1,10 @@
+{
+  "title": "کم کردن صدا",
+  "description": "Turn the speaker volume down by step percent.",
+  "keywords": ["صدا", "ولوم", "آرومتر", "آرامتر", "یواشتر", "volume", "quieter", "turn down"],
+  "params": {
+    "step": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10}
+  },
+  "command": "wpctl set-volume @DEFAULT_AUDIO_SINK@ {step}%- && wpctl get-volume @DEFAULT_AUDIO_SINK@",
+  "requires": ["wpctl"]
+}

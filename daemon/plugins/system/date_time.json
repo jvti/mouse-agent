@@ -1,0 +1,7 @@
+{
+  "title": "تاریخ و ساعت",
+  "description": "Show today's date (Gregorian and Persian) and the time.",
+  "keywords": ["ساعت چنده", "تاریخ", "امروز", "چندمه", "چه روزی", "date", "time", "today"],
+  "command": "date '+%A %Y-%m-%d %H:%M'; python3 -I -c 'import datetime as dt\ndef g2j(gy, gm, gd):\n    m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]\n    gy2 = gy + 1 if gm > 2 else gy\n    days = 355666 + 365 * gy + (gy2 + 3) // 4 - (gy2 + 99) // 100 + (gy2 + 399) // 400 + gd + m[gm - 1]\n    jy = -1595 + 33 * (days // 12053); days %= 12053\n    jy += 4 * (days // 1461); days %= 1461\n    if days > 365:\n        jy += (days - 1) // 365; days = (days - 1) % 365\n    jm, jd = (1 + days // 31, 1 + days % 31) if days < 186 else (7 + (days - 186) // 30, 1 + (days - 186) % 30)\n    return jy, jm, jd\nt = dt.date.today()\nprint(\"Persian (Jalali) date: %d/%02d/%02d\" % g2j(t.year, t.month, t.day))'",
+  "requires": ["python3"]
+}

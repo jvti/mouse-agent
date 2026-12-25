@@ -1,0 +1,11 @@
+{
+  "title": "نمایش فایل‌های مخفی",
+  "description": "Show or hide hidden files (names starting with a dot) in the Files app and file dialogs.",
+  "keywords": ["فایل مخفی", "فایلهای مخفی", "پنهان", "مخفی", "hidden files", "dotfiles"],
+  "params": {
+    "state": {"type": "boolean"}
+  },
+  "command": "gsettings set org.gtk.gtk4.Settings.FileChooser show-hidden {state}; gsettings set org.gnome.nautilus.preferences show-hidden-files {state} 2>/dev/null; true",
+  "requires": ["gsettings"],
+  "done": "Hidden files shown: {state}."
+}

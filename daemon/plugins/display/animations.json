@@ -1,0 +1,11 @@
+{
+  "title": "انیمیشن‌های میزکار",
+  "description": "Turn desktop animations on or off (off feels faster).",
+  "keywords": ["انیمیشن", "افکت", "animation", "animations", "effects"],
+  "params": {
+    "state": {"type": "boolean"}
+  },
+  "command": "gsettings set org.gnome.desktop.interface enable-animations {state}",
+  "requires": ["gsettings"],
+  "done": "Animations: {state}."
+}

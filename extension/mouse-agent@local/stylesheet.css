@@ -1,0 +1,142 @@
+/* The shapes and sizes of everything: corners 12px outside and 8px inside, gaps of 8px. The colors are
+   in plugins/themes, the orb is drawn by plugins/faces. */
+
+.mouse-agent-bubble {
+  border-width: 1px;
+  border-radius: 12px;
+  padding: 10px;
+  spacing: 8px;
+  max-width: 420px;
+}
+
+/* The boxes, one session each. One is open; the others are folded. */
+.mouse-agent-stack {
+  spacing: 8px;
+}
+
+.mouse-agent-head {
+  spacing: 8px;
+}
+
+.mouse-agent-close {
+  border-radius: 8px;
+  padding: 0 6px;
+}
+
+.mouse-agent-message {
+  font-size: 10.5pt;
+  max-width: 400px;
+}
+
+.mouse-agent-wide .mouse-agent-message {
+  max-width: 600px;
+}
+
+.mouse-agent-entry {
+  min-width: 400px;
+  max-height: 120px;
+  font-size: 11pt;
+}
+
+.mouse-agent-small {
+  font-size: 9pt;
+}
+
+.mouse-agent-footer {
+  spacing: 12px;
+}
+
+.mouse-agent-loading {
+  border-width: 1px;
+  border-radius: 16px;
+  padding: 7px 14px;
+  spacing: 5px;
+  font-size: 10.5pt;
+}
+
+.mouse-agent-question {
+  spacing: 8px;
+  padding: 4px 2px;
+}
+
+.mouse-agent-buttons {
+  spacing: 8px;
+}
+
+.mouse-agent-button {
+  border-width: 2px;
+  border-radius: 8px;
+  padding: 5px 16px;
+}
+
+/* Persian text starts at the right. */
+.mouse-agent-persian {
+  text-align: right;
+}
+
+/* Room for the scrollbar, which lies over the end of the lines. */
+.mouse-agent-reply .mouse-agent-message {
+  padding-left: 14px;
+}
+
+/* The command a question is about, and what commands printed. */
+.mouse-agent-command {
+  font-family: monospace;
+  font-size: 9pt;
+  max-width: 400px;
+}
+
+.mouse-agent-wide {
+  max-width: 640px;
+}
+
+.mouse-agent-output-box {
+  spacing: 4px;
+}
+
+.mouse-agent-output {
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.mouse-agent-output-text {
+  font-family: monospace;
+  font-size: 9.5pt;
+  max-width: 610px;
+}
+
+.mouse-agent-copy {
+  font-size: 9pt;
+  border-radius: 8px;
+  padding: 2px 10px;
+}
+
+.mouse-agent-busy-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* Mouse Agent's orb: it shows itself rarely, next to the pointer, with what it has to say. */
+.agent-presence {
+  spacing: 14px;
+}
+
+.agent-words {
+  border-width: 1px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  max-width: 360px;
+  font-size: 11pt;
+}
+
+/* Urgent: the screen dims and the orb speaks in the middle. */
+.agent-full {
+  spacing: 34px;
+}
+
+.agent-full-words {
+  font-size: 20pt;
+  max-width: 720px;
+  text-align: center;
+}

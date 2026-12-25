@@ -1,0 +1,12 @@
+{
+  "title": "تغییر اندازهٔ عکس",
+  "description": "Make a resized copy of an image (percent of its size), saved next to it.",
+  "keywords": ["کوچک کردن عکس", "سایز عکس", "تغییر اندازه", "resize image", "shrink image"],
+  "params": {
+    "path": {"type": "path"},
+    "percent": {"type": "integer", "minimum": 5, "maximum": 400}
+  },
+  "command": "f={path}; out=\"${f%.*}-{percent}.${f##*.}\"; magick \"$f\" -resize {percent}% \"$out\" && echo \"Saved $out\"",
+  "requires": ["magick"],
+  "timeout": 300
+}

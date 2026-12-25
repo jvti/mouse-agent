@@ -1,0 +1,12 @@
+{
+  "title": "تبدیل عکس",
+  "description": "Convert an image to another format (png, jpg, webp, pdf), saved next to it.",
+  "keywords": ["تبدیل عکس", "فرمت عکس", "png", "jpg", "webp", "convert image"],
+  "params": {
+    "path": {"type": "path"},
+    "format": {"type": "string", "enum": ["png", "jpg", "webp", "pdf"]}
+  },
+  "command": "f={path}; out=\"${f%.*}.\"{format}; magick \"$f\" \"$out\" && echo \"Saved $out\"",
+  "requires": ["magick"],
+  "timeout": 300
+}

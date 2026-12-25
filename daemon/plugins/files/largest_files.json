@@ -1,0 +1,9 @@
+{
+  "title": "بزرگ‌ترین فایل‌ها",
+  "description": "List the biggest files inside a folder (and its subfolders).",
+  "keywords": ["بزرگترین", "حجیم", "جا گرفته", "فضا گرفته", "largest", "biggest files", "big files"],
+  "params": {
+    "path": {"type": "path", "default": "~"}
+  },
+  "command": "find {path} -xdev -type f -printf '%s\\t%p\\n' 2>/dev/null | sort -nr | head -n 15 | numfmt --field=1 --to=iec"
+}

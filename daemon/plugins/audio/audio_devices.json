@@ -1,0 +1,7 @@
+{
+  "title": "فهرست بلندگوها و میکروفون‌ها",
+  "description": "List the speakers/headphones (sinks) and microphones (sources) with their ids; * marks the current one.",
+  "keywords": ["هدفون", "هدست", "اسپیکر", "بلندگو", "خروجی صدا", "ورودی صدا", "headphones", "headset", "speaker", "speakers", "audio output", "audio device"],
+  "command": "wpctl status | sed -n '/^Audio/,/^Video/p' | awk '/Sinks:|Sources:/{p=1; print; next} /├─|└─/{p=0} p && /[0-9]+\\./'",
+  "requires": ["wpctl"]
+}

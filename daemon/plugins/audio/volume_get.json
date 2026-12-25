@@ -1,0 +1,7 @@
+{
+  "title": "دیدن بلندی صدا",
+  "description": "Show the current speaker volume and whether it is muted.",
+  "keywords": ["صدا", "ولوم", "چقدره", "volume", "how loud"],
+  "command": "wpctl get-volume @DEFAULT_AUDIO_SINK@",
+  "requires": ["wpctl"]
+}

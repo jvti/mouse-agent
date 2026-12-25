@@ -1,0 +1,8 @@
+{
+  "title": "دیدن به‌روزرسانی‌ها",
+  "description": "List the available system and Flatpak updates (doesn't install them).",
+  "keywords": ["آپدیت", "به روز", "بروزرسانی", "به‌روزرسانی", "update", "updates", "upgrade"],
+  "command": "dnf check-update -q 2>/dev/null | awk 'NF==3' | head -n 40; echo \"$(dnf check-update -q 2>/dev/null | awk 'NF==3' | wc -l) dnf updates\"; command -v flatpak >/dev/null && flatpak remote-ls --updates --columns=application 2>/dev/null | head -n 20; true",
+  "requires": ["dnf"],
+  "timeout": 300
+}

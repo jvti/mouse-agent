@@ -1,0 +1,12 @@
+{
+  "title": "ثانیه در ساعت نوار بالا",
+  "description": "Show or hide seconds (and optionally the weekday) on the top bar clock.",
+  "keywords": ["ساعت", "ثانیه", "روز هفته", "clock", "seconds", "weekday"],
+  "params": {
+    "seconds": {"type": "boolean"},
+    "weekday": {"type": "boolean", "default": false}
+  },
+  "command": "gsettings set org.gnome.desktop.interface clock-show-seconds {seconds} && gsettings set org.gnome.desktop.interface clock-show-weekday {weekday}",
+  "requires": ["gsettings"],
+  "done": "Clock seconds: {seconds}, weekday: {weekday}."
+}

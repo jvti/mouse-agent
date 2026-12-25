@@ -1,0 +1,11 @@
+{
+  "title": "متن PDF",
+  "description": "Return the text of a PDF (first pages), e.g. to summarize it.",
+  "keywords": ["متن پی دی اف", "خلاصه pdf", "pdf text", "read pdf"],
+  "params": {
+    "path": {"type": "path"},
+    "pages": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5}
+  },
+  "command": "pdftotext -l {pages} -layout {path} - | head -c 12000",
+  "requires": ["pdftotext"]
+}

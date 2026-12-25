@@ -1,0 +1,7 @@
+{
+  "title": "پورت‌های باز",
+  "description": "List the network ports programs are listening on, and which programs.",
+  "keywords": ["پورت", "پورت‌های باز", "ports", "listening", "open ports"],
+  "command": "ss -ltnpH | awk '{print $4, $6}' | sort -u",
+  "requires": ["ss"]
+}

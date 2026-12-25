@@ -1,0 +1,12 @@
+{
+  "title": "تبدیل ویدیو و صدا",
+  "description": "Convert a video or audio file to another format (mp3, mp4, webm, wav, gif) with ffmpeg; slow for long videos.",
+  "keywords": ["تبدیل ویدیو", "تبدیل صدا", "ام پی تری", "mp3", "mp4", "gif", "ffmpeg", "convert video", "extract audio"],
+  "params": {
+    "path": {"type": "path"},
+    "format": {"type": "string", "enum": ["mp3", "mp4", "webm", "wav", "gif"]}
+  },
+  "command": "f={path}; out=\"${f%.*}.\"{format}; [ \"$out\" = \"$f\" ] && out=\"${f%.*}-converted.\"{format}; ffmpeg -hide_banner -loglevel error -y -i \"$f\" \"$out\" && echo \"Saved $out\"",
+  "requires": ["ffmpeg"],
+  "timeout": 3600
+}

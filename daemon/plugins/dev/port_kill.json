@@ -1,0 +1,12 @@
+{
+  "title": "آزاد کردن پورت",
+  "description": "Stop the program using a TCP port.",
+  "keywords": ["آزاد کردن پورت", "kill port", "free port"],
+  "params": {
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+  },
+  "command": "fuser -k {port}/tcp && echo 'Stopped.'",
+  "requires": ["fuser"],
+  "ask": "برنامه‌ای که پورت {port} رو گرفته ببندم؟",
+  "confirm": true
+}

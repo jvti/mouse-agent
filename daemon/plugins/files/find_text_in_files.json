@@ -1,0 +1,10 @@
+{
+  "title": "جست‌وجوی متن در فایل‌ها",
+  "description": "Find files in a folder that contain some text.",
+  "keywords": ["جستجو در فایل", "متن", "پیدا کن داخل", "grep", "search text", "contains"],
+  "params": {
+    "text": {"type": "string"},
+    "path": {"type": "path", "default": "~"}
+  },
+  "command": "grep -rIl --exclude-dir=.git --exclude-dir=node_modules --exclude-dir='.*' -- {text} {path} 2>/dev/null | head -n 30"
+}

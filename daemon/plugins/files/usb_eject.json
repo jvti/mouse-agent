@@ -1,0 +1,10 @@
+{
+  "title": "جدا کردن امن فلش",
+  "description": "Safely remove a USB drive or SD card by its device name from usb_drives (e.g. sdb).",
+  "keywords": ["فلش", "یو اس بی", "جدا کن", "ایجکت", "خارج کن", "eject", "usb", "safely remove", "unmount"],
+  "params": {
+    "device": {"type": "string", "pattern": "(sd[a-z]|mmcblk[0-9])", "description": "e.g. sdb"}
+  },
+  "command": "for p in $(lsblk -lnpo NAME /dev/{device}); do findmnt -rn -S \"$p\" >/dev/null && udisksctl unmount -b \"$p\"; done; udisksctl power-off -b /dev/{device} && echo 'Safe to remove.'",
+  "requires": ["udisksctl", "lsblk", "findmnt"]
+}

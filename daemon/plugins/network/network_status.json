@@ -1,0 +1,7 @@
+{
+  "title": "وضعیت شبکه",
+  "description": "Show network devices, the active connections, saved connections and local IP addresses.",
+  "keywords": ["اینترنت", "شبکه", "وصلم", "آی پی", "آیپی", "ip", "internet", "network", "connected", "ip address"],
+  "command": "echo '== devices'; nmcli -f DEVICE,TYPE,STATE,CONNECTION device; echo; echo '== saved connections'; nmcli -f NAME,TYPE connection show | head -n 20; echo; echo '== addresses'; ip -4 -br addr show scope global",
+  "requires": ["nmcli", "ip"]
+}

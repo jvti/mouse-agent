@@ -1,0 +1,11 @@
+{
+  "title": "اندازهٔ نوشته‌ها",
+  "description": "Set the size of text on screen: 1 is normal, 1.25 bigger, 0.9 smaller.",
+  "keywords": ["اندازه متن", "اندازه فونت", "فونت", "نوشته", "درشت", "ریز", "بزرگ", "کوچک", "font size", "text size", "bigger text", "larger text", "smaller text"],
+  "params": {
+    "scale": {"type": "number", "minimum": 0.5, "maximum": 3}
+  },
+  "command": "gsettings set org.gnome.desktop.interface text-scaling-factor {scale}",
+  "requires": ["gsettings"],
+  "done": "Text size set to {scale}."
+}

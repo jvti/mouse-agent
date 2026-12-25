@@ -1,0 +1,11 @@
+{
+  "title": "حالت تاریک",
+  "description": "Turn dark mode (dark style) on or off. off = light style.",
+  "keywords": ["تاریک", "دارک", "حالت شب", "حالت روشن", "تم روشن", "لایت", "تم", "پوسته", "dark", "light mode", "dark mode", "theme"],
+  "params": {
+    "state": {"type": "string", "enum": ["on", "off"], "map": {"on": "'prefer-dark'", "off": "'default'"}}
+  },
+  "command": "gsettings set org.gnome.desktop.interface color-scheme {state}",
+  "requires": ["gsettings"],
+  "done": "Dark mode {state}."
+}

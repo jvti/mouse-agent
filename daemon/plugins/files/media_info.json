@@ -1,0 +1,10 @@
+{
+  "title": "مشخصات ویدیو و صدا",
+  "description": "Show a video or audio file's length, resolution and codecs.",
+  "keywords": ["طول ویدیو", "مدت فیلم", "رزولوشن", "duration", "video info", "resolution"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height -of default=nw=1 {path}",
+  "requires": ["ffprobe"]
+}

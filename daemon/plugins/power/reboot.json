@@ -1,0 +1,10 @@
+{
+  "title": "راه‌اندازی دوباره",
+  "description": "Restart the computer.",
+  "keywords": ["ریستارت", "راه اندازی مجدد", "راه‌اندازی مجدد", "ریبوت", "reboot", "restart"],
+  "command": "systemctl reboot",
+  "requires": ["systemctl"],
+  "ask": "سیستم رو ری‌استارت کنم؟",
+  "confirm": true,
+  "done": "Restarting."
+}

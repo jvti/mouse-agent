@@ -1,0 +1,6 @@
+{
+  "title": "مصرف حافظه",
+  "description": "Show RAM and swap usage.",
+  "keywords": ["رم", "حافظه", "مموری", "ram", "memory", "swap"],
+  "command": "free -h"
+}

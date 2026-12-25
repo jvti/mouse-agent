@@ -1,0 +1,9 @@
+{
+  "title": "پینگ",
+  "description": "Check whether a host answers and how fast (4 pings).",
+  "keywords": ["پینگ", "وصله", "ping", "reachable", "latency"],
+  "params": {
+    "host": {"type": "string", "pattern": "[A-Za-z0-9.:-]{1,253}"}
+  },
+  "command": "ping -c 4 -W 2 {host} 2>&1 | tail -n 3"
+}

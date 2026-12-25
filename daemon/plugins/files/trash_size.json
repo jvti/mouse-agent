@@ -1,0 +1,6 @@
+{
+  "title": "حجم سطل زباله",
+  "description": "Show how much space the Trash takes.",
+  "keywords": ["سطل زباله", "حجم زباله", "trash size"],
+  "command": "du -sh ~/.local/share/Trash 2>/dev/null || echo 'The Trash is empty.'"
+}

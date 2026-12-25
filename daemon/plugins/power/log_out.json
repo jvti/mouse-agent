@@ -1,0 +1,10 @@
+{
+  "title": "خروج از حساب",
+  "description": "Log out of the desktop session (closes all apps).",
+  "keywords": ["خروج", "لاگ اوت", "لاگ‌اوت", "logout", "log out", "sign out"],
+  "command": "gnome-session-quit --logout --no-prompt",
+  "requires": ["gnome-session-quit"],
+  "ask": "از حسابت خارج بشم؟ همهٔ برنامه‌ها بسته می‌شن.",
+  "confirm": true,
+  "done": "Logging out."
+}

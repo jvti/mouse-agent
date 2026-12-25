@@ -1,0 +1,6 @@
+{
+  "title": "سرویس‌های خراب",
+  "description": "List systemd services that have failed.",
+  "keywords": ["سرویس خراب", "خطای سرویس", "failed services", "broken"],
+  "command": "systemctl --failed --no-legend; systemctl --user --failed --no-legend; echo done"
+}

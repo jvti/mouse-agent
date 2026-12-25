@@ -1,0 +1,12 @@
+{
+  "title": "وصل شدن به دستگاه بلوتوث",
+  "description": "Connect or disconnect a paired Bluetooth device by (part of) its name.",
+  "keywords": ["بلوتوث", "بلوتوس", "هدفون", "هندزفری", "ایرپاد", "اسپیکر", "وصل", "قطع", "bluetooth", "headphones", "earbuds", "connect", "disconnect"],
+  "params": {
+    "name": {"type": "string"},
+    "action": {"type": "string", "enum": ["connect", "disconnect"], "default": "connect"}
+  },
+  "command": "mac=$(bluetoothctl devices Paired | grep -iF -- {name} | head -n1 | cut -d' ' -f2); [ -n \"$mac\" ] || { echo 'No paired device has that name; see bluetooth_devices.'; exit 1; }; bluetoothctl {action} \"$mac\"",
+  "requires": ["bluetoothctl"],
+  "timeout": 30
+}

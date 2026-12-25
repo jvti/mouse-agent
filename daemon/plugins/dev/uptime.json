@@ -1,0 +1,6 @@
+{
+  "title": "مدت روشن بودن سیستم",
+  "description": "Show how long the computer has been on and its load.",
+  "keywords": ["چند وقته روشنه", "آپتایم", "uptime", "load"],
+  "command": "uptime -p; cat /proc/loadavg"
+}

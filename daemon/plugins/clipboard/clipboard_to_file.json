@@ -1,0 +1,10 @@
+{
+  "title": "ذخیرهٔ کلیپ‌بورد در فایل",
+  "description": "Save the clipboard's text into a file in Documents.",
+  "keywords": ["ذخیره کلیپبورد", "کپی شده رو ذخیره", "save clipboard"],
+  "params": {
+    "name": {"type": "string", "pattern": "[^/\\\\]{1,80}"}
+  },
+  "command": "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documents\"); f=\"$d/\"{name}\".txt\"; wl-paste --no-newline > \"$f\" && echo \"Saved $f\"",
+  "requires": ["wl-paste"]
+}

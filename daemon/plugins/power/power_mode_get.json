@@ -1,0 +1,7 @@
+{
+  "title": "حالت مصرف برق فعلی",
+  "description": "Show the current power mode.",
+  "keywords": ["حالت مصرف", "power mode", "power profile"],
+  "command": "busctl --system get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile",
+  "requires": ["busctl"]
+}

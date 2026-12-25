@@ -1,0 +1,13 @@
+{
+  "title": "نصب برنامه",
+  "description": "Install a software package with dnf (asks for the admin password).",
+  "keywords": ["نصب", "اینستال", "install", "package"],
+  "params": {
+    "name": {"type": "string", "pattern": "[A-Za-z0-9][A-Za-z0-9._+-]{0,80}"}
+  },
+  "command": "pkexec dnf install -y {name}",
+  "requires": ["dnf", "pkexec"],
+  "ask": "برنامهٔ {name} رو نصب کنم؟",
+  "confirm": true,
+  "timeout": 300
+}

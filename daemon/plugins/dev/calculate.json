@@ -1,0 +1,10 @@
+{
+  "title": "ماشین‌حساب",
+  "description": "Calculate a math expression exactly (+ - * / ** % parentheses, sqrt, sin, log, pi ...).",
+  "keywords": ["حساب کن", "محاسبه", "ضرب", "تقسیم", "جمع", "calculate", "math", "compute"],
+  "params": {
+    "expression": {"type": "string", "pattern": "[0-9a-z+\\-*/%().,^ ]{1,200}"}
+  },
+  "command": "python3 -I -c 'import math, sys; print(eval(sys.argv[1].replace(\"^\", \"**\"), {\"__builtins__\": {}}, {k: v for k, v in vars(math).items() if not k.startswith(\"_\")}))' {expression}",
+  "requires": ["python3"]
+}

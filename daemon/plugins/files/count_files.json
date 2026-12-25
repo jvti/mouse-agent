@@ -1,0 +1,9 @@
+{
+  "title": "شمردن فایل‌ها",
+  "description": "Count the files and folders inside a folder.",
+  "keywords": ["چند تا فایل", "تعداد فایل", "count files", "how many files"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "echo \"files: $(find {path} -type f 2>/dev/null | wc -l)\"; echo \"folders: $(find {path} -mindepth 1 -type d 2>/dev/null | wc -l)\""
+}

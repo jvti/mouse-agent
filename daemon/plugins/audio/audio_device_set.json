@@ -1,0 +1,11 @@
+{
+  "title": "انتخاب بلندگو یا میکروفون",
+  "description": "Make a speaker/headphones or microphone the default, by its id from audio_devices.",
+  "keywords": ["هدفون", "هدست", "اسپیکر", "بلندگو", "خروجی صدا", "headphones", "headset", "speaker", "switch audio", "audio output"],
+  "params": {
+    "id": {"type": "integer", "minimum": 1}
+  },
+  "command": "wpctl set-default {id}",
+  "requires": ["wpctl"],
+  "done": "Default audio device is now {id}."
+}

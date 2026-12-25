@@ -1,0 +1,12 @@
+{
+  "title": "بستن اجباری برنامه",
+  "description": "Force-quit a frozen program by its process name (see top_processes). Prefer window_action close for a normal close.",
+  "keywords": ["بستن اجباری", "ببند", "کیل", "هنگ", "فریز", "kill", "force quit", "frozen", "not responding"],
+  "params": {
+    "name": {"type": "string", "pattern": "[A-Za-z0-9._+-]{2,40}"}
+  },
+  "command": "pkill -i -x -- {name} && echo 'Stopped.' || { echo 'No running program has that name.'; exit 1; }",
+  "requires": ["pkill"],
+  "ask": "برنامهٔ {name} رو به‌زور ببندم؟",
+  "confirm": true
+}

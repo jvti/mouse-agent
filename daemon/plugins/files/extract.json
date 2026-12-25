@@ -1,0 +1,10 @@
+{
+  "title": "باز کردن فایل فشرده",
+  "description": "Unpack an archive (zip, tar, tar.gz/xz/bz2, 7z, rar) into a folder next to it.",
+  "keywords": ["باز کن آرشیو", "اکسترکت", "از حالت فشرده", "آنزیپ", "extract", "unzip", "unpack", "unrar"],
+  "params": {
+    "path": {"type": "path"}
+  },
+  "command": "f={path}; d=\"${f%.*}\"; d=\"${d%.tar}\"; mkdir -p \"$d\" && case \"$f\" in *.zip) unzip -q -o \"$f\" -d \"$d\";; *.7z) 7z x -y -o\"$d\" \"$f\" >/dev/null;; *.rar) unrar x -o+ \"$f\" \"$d/\" >/dev/null;; *.tar|*.tar.*|*.tgz) tar -xf \"$f\" -C \"$d\";; *) echo 'Unsupported archive'; exit 1;; esac && echo \"Extracted to $d\"",
+  "timeout": 1800
+}

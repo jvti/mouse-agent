@@ -1,0 +1,11 @@
+{
+  "title": "انتخاب حالت مصرف برق",
+  "description": "Set the power mode: power-saver (battery saving), balanced, or performance.",
+  "keywords": ["حالت مصرف", "مصرف باتری", "صرفه جویی", "صرفه‌جویی", "ذخیره باتری", "پرفورمنس", "قدرت", "عملکرد", "power mode", "power saver", "battery saver", "performance", "balanced", "power profile"],
+  "params": {
+    "mode": {"type": "string", "enum": ["power-saver", "balanced", "performance"]}
+  },
+  "command": "busctl --system set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s {mode}",
+  "requires": ["busctl"],
+  "done": "Power mode: {mode}."
+}

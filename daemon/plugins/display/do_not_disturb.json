@@ -1,0 +1,11 @@
+{
+  "title": "مزاحم نشوید",
+  "description": "Turn Do Not Disturb on (hide notification popups) or off.",
+  "keywords": ["مزاحم نشو", "مزاحم", "نوتیفیکیشن", "اعلان", "اعلانها", "do not disturb", "notifications", "dnd"],
+  "params": {
+    "state": {"type": "string", "enum": ["on", "off"], "map": {"on": "false", "off": "true"}}
+  },
+  "command": "gsettings set org.gnome.desktop.notifications show-banners {state}",
+  "requires": ["gsettings"],
+  "done": "Do Not Disturb {state}."
+}

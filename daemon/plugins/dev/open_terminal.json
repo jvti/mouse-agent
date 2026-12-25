@@ -1,0 +1,11 @@
+{
+  "title": "باز کردن ترمینال",
+  "description": "Open a terminal window in a folder.",
+  "keywords": ["ترمینال", "terminal", "console", "shell"],
+  "params": {
+    "path": {"type": "path", "default": "~"}
+  },
+  "command": "setsid -f gnome-terminal --working-directory={path} >/dev/null 2>&1",
+  "requires": ["gnome-terminal"],
+  "done": "Opened a terminal."
+}

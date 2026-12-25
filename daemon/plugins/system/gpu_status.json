@@ -1,0 +1,7 @@
+{
+  "title": "وضعیت کارت گرافیک",
+  "description": "Show the graphics card's load, memory use and temperature.",
+  "keywords": ["گرافیک", "کارت گرافیک", "جی پی یو", "gpu", "graphics", "nvidia", "vram"],
+  "command": "nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv",
+  "requires": ["nvidia-smi"]
+}

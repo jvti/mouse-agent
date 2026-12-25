@@ -1,0 +1,8 @@
+{
+  "title": "بررسی اینترنت",
+  "description": "Check whether the internet works and how fast it answers (ping).",
+  "keywords": ["اینترنت", "نت", "پینگ", "وصله", "قطعه", "internet", "online", "ping"],
+  "command": "nmcli networking connectivity check; ping -c 3 -W 3 1.1.1.1 | tail -n 2",
+  "requires": ["nmcli", "ping"],
+  "timeout": 30
+}

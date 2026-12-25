@@ -1,0 +1,11 @@
+{
+  "title": "زمان خاموش شدن صفحه",
+  "description": "Turn the screen off (blank) after this many minutes without use; 0 = never.",
+  "keywords": ["خاموش شدن صفحه", "صفحه خاموش", "خاموش نشه", "قفل نشه", "بیکاری", "screen off", "blank screen", "screen timeout", "idle"],
+  "params": {
+    "minutes": {"type": "integer", "minimum": 0, "maximum": 60}
+  },
+  "command": "gsettings set org.gnome.desktop.session idle-delay $(( {minutes} * 60 ))",
+  "requires": ["gsettings"],
+  "done": "The screen now turns off after {minutes} idle minutes (0 = never)."
+}
