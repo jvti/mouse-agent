@@ -108,6 +108,9 @@ async function main() {
     await wait(300);
     print(`gender: ${new TextDecoder().decode(GLib.file_get_contents(`${GLib.get_user_config_dir()}/mouse-agent/env`)[1])
         .split('\n').filter(l => /GENDER|VOICE=/.test(l)).join('|')}`);
+    // The voice page shows the new voices at once, without reopening the window.
+    print(`voice rows: ${[...below(window)].filter(w => w instanceof Adw.ComboRow && [_('صدا'), _('جنسیت'), _('صدای انگلیسی')].includes(w.title))
+        .map(w => `${w.title}=${w.model.get_string(w.selected)}`).join('|')}`);
     button('پوستهٔ کادرها').selected = 1;
     await wait(400);
     print(new TextDecoder().decode(GLib.file_get_contents(`${GLib.get_user_config_dir()}/mouse-agent/plugins.json`)[1]).replace(/\s+/g, ' '));

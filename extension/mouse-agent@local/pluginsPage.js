@@ -12,13 +12,24 @@ import {_, digits} from './i18n.js';
 import {drawLayer} from './looks.js';
 import {BODY, toolkit} from './sketch.js';
 
+// An icon for each of the service's folders of tools (registry.py, CATEGORIES).
+const ICONS = {
+    screen: 'video-display-symbolic', mouse: 'input-mouse-symbolic', keyboard: 'input-keyboard-symbolic',
+    windows: 'focus-windows-symbolic', apps: 'view-app-grid-symbolic', telegram: 'mail-send-symbolic',
+    files: 'folder-symbolic', commands: 'utilities-terminal-symbolic', memory: 'user-bookmarks-symbolic',
+    later: 'alarm-symbolic', clipboard: 'edit-paste-symbolic', audio: 'audio-volume-high-symbolic',
+    display: 'preferences-desktop-appearance-symbolic', network: 'network-wireless-symbolic', power: 'system-shutdown-symbolic',
+    system: 'preferences-system-details-symbolic', packages: 'system-software-install-symbolic', dev: 'applications-engineering-symbolic',
+    senses: 'view-reveal-symbolic', ears: 'audio-input-microphone-symbolic', voices: 'audio-speakers-symbolic',
+    core: 'emblem-system-symbolic',
+};
 const STAGE_HEIGHT = 238; // px, the tallest act and a little more
 const MOOD_SECONDS = 4; // how long a mood is shown
 
 export function pluginsPage(ui) {
     const page = ui.page(_('پلاگین‌ها'), 'application-x-addon-symbolic');
     const looks = ui.group(page, _('ظاهر'), _('همان لحظه عوض می‌شود.'));
-    looks.add(ui.linkRow(_('بازی‌های وقت بیکاری'), _('وقتی مدتی کاری ندارد: سیاره می‌شود، توی پورتال می‌افتد، با نور نقاشی می‌کند و …'),
+    looks.add(ui.linkRow(_('بازی‌های وقت بیکاری'), _('کارهایی که وقت بیکاری می‌کند'),
         p => fillActs(ui, p), 'applications-games-symbolic'));
     looks.add(ui.linkRow(_('رنگ گوی'), _('برای زن و مرد جدا'), p => fillColors(ui, p), 'applications-graphics-symbolic'));
     looks.add(ui.linkRow(_('حرکت‌ها'), _('وقتی فکر می‌کند، گوش می‌دهد یا حرف می‌زند'),
@@ -37,7 +48,7 @@ export function pluginsPage(ui) {
         const here = plugins.filter(p => p.category === folder);
         if (!here.length)
             continue;
-        const row = ui.linkRow(name, '', p => fillTools(ui, p, here, count));
+        const row = ui.linkRow(name, '', p => fillTools(ui, p, here, count), ICONS[folder] ?? 'application-x-addon-symbolic');
         const count = () => {
             const off = Config.loadPluginSettings().off;
             const still = here.filter(p => off.includes(p.id)).length;

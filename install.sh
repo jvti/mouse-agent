@@ -54,20 +54,10 @@ if command -v uv >/dev/null; then
     VIRTUAL_ENV="$APP_DIR/voice-venv" uv pip install -q -U --index-url https://download.pytorch.org/whl/cpu torch \
         && VIRTUAL_ENV="$APP_DIR/voice-venv" uv pip install -q -U transformers sentencepiece typer \
         || echo "  the Persian phonemizer didn't install; espeak will read Persian instead"
-    # The models (about 1.7 GB) go next to Ollama's, in deps/.
+    # The models themselves are downloaded only when wanted: Settings → Voice → Local models
+    # (Whisper about 1.6 GB, and cuDNN about 1.1 GB with an NVIDIA card; each voice about 60 MB).
+    # They go next to Ollama's, in deps/, and stay there between installs.
     mkdir -p deps/voice
-    "$APP_DIR/voice-venv/bin/python" daemon/voice.py download "$PWD/deps/voice" \
-        || echo "  the model download failed; run install.sh again"
-    # With an NVIDIA card, speech is recognized on the GPU (under a second instead of 5-15).
-    # cuBLAS comes from Ollama's copy; cuDNN (about 1.1 GB) goes in deps/voice/cuda.
-    if command -v nvidia-smi >/dev/null && [ ! -e deps/voice/cuda/libcudnn.so.9 ]; then
-        tmp=$(mktemp -d)
-        uv pip install -q --no-deps --python "$APP_DIR/voice-venv/bin/python" --target "$tmp" \
-            "nvidia-cudnn-cu12>=9,<10" \
-            && mkdir -p deps/voice/cuda && cp "$tmp"/nvidia/cudnn/lib/*.so.9 deps/voice/cuda/ \
-            || echo "  cuDNN download failed; speech will use the CPU"
-        rm -rf "$tmp"
-    fi
     ln -sfn "$PWD/deps/voice" "$APP_DIR/voice-models"
 else
     echo "  skipped: needs uv (https://docs.astral.sh/uv/)"
@@ -103,9 +93,12 @@ if [ -x deps/ollama/bin/ollama ]; then
     systemctl --user restart mouse-agent-ollama.service
     # gemma4:e4b with every layer on the GPU (a 4 GB card fits it once Whisper is off it);
     # Ollama moves the vision and audio projector to the CPU by itself.
+    # Only from a gemma4:e4b already here: a missing one is downloaded from the settings (Models).
     sleep 3
-    OLLAMA_HOST=127.0.0.1:11434 deps/ollama/bin/ollama create mouse-agent-e4b -f deps/Modelfile.mouse-agent-e4b >/dev/null 2>&1 \
-        || echo "  could not create mouse-agent-e4b; use gemma4:e4b in models.json"
+    if OLLAMA_HOST=127.0.0.1:11434 deps/ollama/bin/ollama show gemma4:e4b >/dev/null 2>&1; then
+        OLLAMA_HOST=127.0.0.1:11434 deps/ollama/bin/ollama create mouse-agent-e4b -f deps/Modelfile.mouse-agent-e4b >/dev/null 2>&1 \
+            || echo "  could not create mouse-agent-e4b; use gemma4:e4b in models.json"
+    fi
 fi
 
 echo "→ off switch (Ctrl+Super+Q)"
@@ -114,7 +107,9 @@ bash shell/mouse-agent-shortcut.sh add "$APP_DIR/mouse-agent-power" || echo "  c
 
 gnome-extensions enable "$UUID" 2>/dev/null || true
 echo
-echo "Done. Uses your Claude Code login (run 'claude' once and /login if you have not)."
+echo "Done. Local models (Gemma, Whisper, the voices) are not downloaded: get the ones you want"
+echo "in Settings, next to each one (Models, and Voice → Local models)."
+echo "Uses your Claude Code login (run 'claude' once and /login if you have not)."
 echo "On Wayland, log out and back in once so GNOME Shell loads the new extension,"
 echo "then: gnome-extensions enable $UUID"
 echo "Shortcut: Ctrl+Super+A (change with:"

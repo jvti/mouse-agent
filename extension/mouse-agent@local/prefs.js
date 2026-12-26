@@ -19,10 +19,13 @@ import {pluginsPage} from './pluginsPage.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 Gio._promisify(Gio.Subprocess.prototype, 'wait_async');
+Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async');
 
 const AGENT = 'mouse-agent.service';
 const OLLAMA = 'mouse-agent-ollama.service';
 const POWER = GLib.build_filenamev([Config.APP_DIR, 'mouse-agent-power']);
+// Lists, downloads and deletes the local models (daemon/downloads.py).
+const DOWNLOADS = GLib.build_filenamev([Config.APP_DIR, 'downloads.py']);
 // The services whose key also brings chat models (PRESETS in model_config.py).
 const CHAT_SERVICES = ['GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY'];
 const POWER_KEYS = '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/mouse-agent-power/';
@@ -32,6 +35,9 @@ function englishDefault(voices, env) {
     const word = {male: '(مرد', female: '(زن'}[env.get('MOUSE_AGENT_GENDER', '')];
     return (voices.find(([, label]) => word && label.includes(word)) ?? voices[0])[0];
 }
+
+const toPersian = text => String(text).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+const toLatin = text => String(text).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,]/g, '.');
 
 async function run(...argv) {
     const process = Gio.Subprocess.new(argv,
@@ -59,10 +65,21 @@ class Settings {
         this.stale = new Set(); // services that run with older settings than the files
         this.banners = [];
         this.keyWatchers = new Set(); // called when an API key or who uses it has changed
+        this.envWatchers = new Map(); // env key -> rows to show its new value, when it is changed elsewhere
+        this.localList = null; // a promise of the local models (downloads.py list), by id
+        this.getting = new Map(); // id -> the download running now: {process, fraction}
+        this.downloadViews = new Map(); // id -> its row's {refresh, show, bar}
     }
 
     build() {
+        const css = new Gtk.CssProvider();
+        css.load_from_string(`.agent-keycap {
+            padding: 3px 9px; border-radius: 7px; min-width: 14px; font-weight: 600;
+            background: alpha(currentColor, .08); box-shadow: inset 0 -2px alpha(currentColor, .15);
+        }`);
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
         this.window.set_default_size(680, 760);
+        this.window.title = _('تنظیمات {name}', {name: this.env.get('MOUSE_AGENT_NAME', isEnglish() ? 'Mouse Agent' : 'دستیار')});
         this.window.search_enabled = true;
         this.window.add(this.generalPage());
         this.window.add(this.modelsPage());
@@ -122,10 +139,12 @@ class Settings {
 
     // A row that opens a page of its own, for what is seldom changed. fill(page) builds it anew
     // each time.
-    linkRow(title, subtitle, fill, icon = null) {
+    linkRow(title, subtitle, fill, icon = null, suffix = null) {
         const row = new Adw.ActionRow({title: _(title), subtitle: _(subtitle), use_markup: false, activatable: true});
         if (icon)
             row.add_prefix(new Gtk.Image({icon_name: icon}));
+        if (suffix)
+            row.add_suffix(suffix);
         row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
         row.connect('activated', () => this.openPage(title, fill));
         return row;
@@ -153,18 +172,41 @@ class Settings {
             model: Gtk.StringList.new(list.map(([, label]) => _(label))),
             selected: list.findIndex(([v]) => v === value),
         });
+        let quiet = false;
         row.connect('notify::selected', () => {
-            if (list[row.selected])
+            if (!quiet && list[row.selected])
                 onChange(list[row.selected][0]);
         });
+        // Shows another value without calling onChange.
+        row.show = v => {
+            const i = list.findIndex(([x]) => x === v);
+            if (i >= 0 && i !== row.selected) {
+                quiet = true;
+                row.selected = i;
+                quiet = false;
+            }
+        };
         return row;
     }
 
+    // fn is called when key is changed by another row (see envChanged).
+    watchEnv(key, fn) {
+        if (!this.envWatchers.has(key))
+            this.envWatchers.set(key, new Set());
+        this.envWatchers.get(key).add(fn);
+    }
+
+    envChanged(...keys) {
+        keys.forEach(key => this.envWatchers.get(key)?.forEach(fn => fn()));
+    }
+
     envChoice(key, fallback, title, subtitle, options, service = AGENT) {
-        return this.choice(title, subtitle, options, this.env.get(key, fallback), value => {
+        const row = this.choice(title, subtitle, options, this.env.get(key, fallback), value => {
             this.env.set(key, value === fallback ? null : value);
             this.changed(service);
         });
+        this.watchEnv(key, () => row.show(this.env.get(key, fallback)));
+        return row;
     }
 
     envSwitch(key, fallback, title, subtitle) {
@@ -184,6 +226,16 @@ class Settings {
         });
         row.value = value;
         row.connect('notify::value', () => onChange(Number(row.value.toFixed(digits))));
+        if (!isEnglish()) { // the numbers in Persian digits, like the text around them
+            row.connect('output', () => {
+                row.text = toPersian(row.value.toFixed(digits));
+                return true;
+            });
+            row.connect('input', () => {
+                const n = Number(toLatin(row.text));
+                return Number.isFinite(n) ? [true, n] : [false, 0];
+            });
+        }
         return row;
     }
 
@@ -229,15 +281,13 @@ class Settings {
         }));
         main.add(this.envChoice('MOUSE_AGENT_LANGUAGE', 'fa', 'زبان گفت‌وگو', 'شنیدن، جواب‌ها و صدا به این زبان', [
             ['fa', 'فارسی'], ['en', 'English'], ['auto', 'هر دو: به زبانی که با او حرف می‌زنی']]));
-        main.add(this.choice('زبان برنامه', 'جعبه، تنظیمات و حرف‌های خودش', [
+        main.add(this.choice('زبان برنامه', 'کادر، تنظیمات و حرف‌های خودش', [
             ['', 'مثل زبان گفت‌وگو'], ['fa', 'فارسی'], ['en', 'English']],
         this.env.get('MOUSE_AGENT_UI_LANGUAGE', ''), value => {
             this.env.set('MOUSE_AGENT_UI_LANGUAGE', value || null);
             this.changed();
             this.toast('پنجرهٔ تنظیمات را ببند و دوباره باز کن تا به زبان تازه باشد');
         }));
-        this.defaultGroup = main;
-        this.refreshDefaultModel();
 
         const more = this.group(page, '');
         const keys = this.linkRow(_('کلیدهای API'), '', p => this.fillKeys(p), 'dialog-password-symbolic');
@@ -285,9 +335,7 @@ class Settings {
 
     fillKeys(page) {
         const group = this.group(page, '',
-            _('هر کلید را یک بار اینجا وارد کن؛ هر جا لازم باشد، از همین استفاده می‌شود: مدل، شنیدن و حرف زدن. ') +
-            _('با + می‌توانی چند کلید بدهی تا سهمیهٔ هرکدام تمام شد، بعدی جایش بیاید. ') +
-            _('سهمیهٔ Gemini مال پروژهٔ Google است، نه کلید؛ پس هر کلید باید از پروژهٔ جدایی باشد.'));
+            _('هر کلید یک بار؛ مدل، شنیدن و حرف زدن همه از همین استفاده می‌کنند. با + کلید دوم بده تا وقتی سهمیهٔ اولی تمام شد، جایش بیاید.'));
         const services = this.keyList().map(service => ({...service, rows: []}));
         let shown = [];
         // The same rows in their new order, so what is typed but not applied yet stays.
@@ -353,8 +401,7 @@ class Settings {
     // the service itself (model_config.py models), when its row is opened.
     fillModelPicks(page) {
         const group = this.group(page, _('مدل‌ها در Tab'),
-            _('مدل‌های چت هر سرویس؛ هر کدام را تیک بزنی، با Tab در جعبه می‌آید، و برداشتن تیک آن را از فهرست برمی‌دارد. ') +
-            _('بعد «اعمال» را بزن.'));
+            _('هر مدلی را که تیک بزنی، با Tab در کادر می‌آید.'));
         for (const {label, key} of this.keyList().filter(k => CHAT_SERVICES.includes(k.key))) {
             const row = new Adw.ExpanderRow({title: _('مدل‌های {label}', {label: _(label)}), use_markup: false,
                 subtitle: this.env.get(key) ? _('برای دیدن فهرست، باز کن') : _('اول کلیدش را بالا وارد کن')});
@@ -467,7 +514,7 @@ class Settings {
     // ---- shortcuts --------------------------------------------------------------------
 
     fillShortcuts(page) {
-        const keys = this.group(page, _('میانبرها'), _('این‌ها بلافاصله عوض می‌شوند.'));
+        const keys = this.group(page, _('میانبرها'), _('همان لحظه عوض می‌شوند.'));
         const power = new Gio.Settings({
             schema_id: 'org.gnome.settings-daemon.plugins.media-keys.custom-keybinding', path: POWER_KEYS,
         });
@@ -488,7 +535,7 @@ class Settings {
             [150, 1500, 50], this.gsettings.get_int('hold-ms'), ms => this.gsettings.set_int('hold-ms', ms)));
         const talk = new Adw.SwitchRow({
             title: _('صدا زدن با Ctrl + فاصله'),
-            subtitle: _('وقتی پایین صفحه منتظر است، در هر برنامه‌ای Ctrl + فاصله را نگه دار تا بیاید کنار موس و گوش بدهد'),
+            subtitle: _('در هر برنامه‌ای نگهش دار تا کنار موس بیاید و گوش بدهد'),
             active: this.gsettings.get_strv('hold-to-talk').length > 0,
         });
         talk.connect('notify::active', () => this.gsettings.set_strv('hold-to-talk', talk.active ? ['<Control>space'] : []));
@@ -496,7 +543,7 @@ class Settings {
     }
 
     powerRow() {
-        const row = new Adw.SwitchRow({title: _('روشن'), subtitle: _('خاموش که باشد، حافظهٔ گرافیک هم آزاد می‌شود')});
+        const row = new Adw.SwitchRow({title: _('روشن باشد'), subtitle: _('خاموش که باشد، حافظهٔ گرافیک هم آزاد می‌شود')});
         let ours = true; // the switch is being set from the real state, not by the user
         const refresh = async () => {
             const {out} = await run('systemctl', '--user', 'is-active', AGENT);
@@ -532,19 +579,27 @@ class Settings {
             ...Config.CLAUDE_MODELS.map(name => [name, `${name} (Claude)`]),
         ];
         this.defaultRow = this.envChoice('MOUSE_AGENT_MODEL', 'sonnet', _('مدل پیش‌فرض'),
-            _('بعد از خاموش و روشن کردن با این شروع می‌کند؛ بقیهٔ وقت‌ها با آخرین مدلی که جواب داده'), options);
+            _('بعد از روشن شدن با این شروع می‌کند'), options);
+        this.defaultRow.connect('notify::selected', () => this.showModels());
         this.defaultGroup.add(this.defaultRow);
     }
 
     shortcutRow(title, own, others) {
-        const row = new Adw.ActionRow({title, activatable: true});
-        const label = new Gtk.Label({css_classes: ['dim-label'], valign: Gtk.Align.CENTER});
+        const row = new Adw.ActionRow({title, subtitle: _('برای عوض کردن بزن'), activatable: true});
+        // Key caps, always left to right as they are written: Ctrl Super A.
+        const keys = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+        keys.set_direction(Gtk.TextDirection.LTR);
         const show = () => {
+            for (let child; (child = keys.get_first_child());)
+                keys.remove(child);
             const [ok, key, mods] = Gtk.accelerator_parse(own.get());
-            label.label = ok && key ? Gtk.accelerator_get_label(key, mods) : _('ندارد');
+            const caps = ok && key ? Gtk.accelerator_get_label(key, mods).split(/\+(?!$)/) : [];
+            if (!caps.length)
+                keys.append(new Gtk.Label({label: _('ندارد'), css_classes: ['dim-label']}));
+            caps.forEach(cap => keys.append(new Gtk.Label({label: cap, css_classes: ['agent-keycap']})));
         };
         show();
-        row.add_suffix(label);
+        row.add_suffix(keys);
         row.connect('activated', () => this.captureShortcut(title, accel => {
             if (accel && others.some(other => accel === other.get())) {
                 this.toast(_('این کلید برای کار دیگرِ همین برنامه است'));
@@ -598,10 +653,11 @@ class Settings {
 
     characterGroup(page) {
         const group = this.group(page, _('اخلاق و لحن'),
-            _('به زبان خودت بنویس چطور رفتار کند؛ مثلاً «رسمی‌تر حرف بزن» یا «بیشتر شوخی کن». از پیام بعدی اثر دارد.'));
+            _('به زبان خودت بنویس چطور رفتار کند. از پیام بعدی اثر دارد.'));
         const view = new Gtk.TextView({
-            wrap_mode: Gtk.WrapMode.WORD_CHAR, height_request: 90,
-            top_margin: 10, bottom_margin: 10, left_margin: 12, right_margin: 12, accepts_tab: false,
+            wrap_mode: Gtk.WrapMode.WORD_CHAR, height_request: 110,
+            top_margin: 12, bottom_margin: 12, left_margin: 14, right_margin: 14, accepts_tab: false,
+            css_classes: ['inline'], // the card's own background
         });
         view.buffer.text = Config.read('character.txt').trim();
         let timer = 0;
@@ -620,7 +676,17 @@ class Settings {
                 return GLib.SOURCE_REMOVE;
             });
         });
-        group.add(new Gtk.Frame({child: view}));
+        const hint = new Gtk.Label({
+            label: _('مثلاً: «رسمی‌تر حرف بزن» یا «بیشتر شوخی کن»'), css_classes: ['dim-label'],
+            xalign: isEnglish() ? 0 : 1, margin_top: 12, margin_start: 14, margin_end: 14, can_target: false,
+        });
+        const showHint = () => (hint.visible = !view.buffer.text);
+        view.buffer.connect('changed', showHint);
+        showHint();
+        const card = new Gtk.Overlay({child: view, css_classes: ['card'], overflow: Gtk.Overflow.HIDDEN});
+        hint.valign = Gtk.Align.START;
+        card.add_overlay(hint);
+        group.add(card);
     }
 
     notesGroup(page) {
@@ -661,7 +727,7 @@ class Settings {
         const voices = Config.loadVoices();
         const group = this.group(page, _('حرف زدن'), voices.length
             ? _('در حالت آنلاین، متن جواب‌ها به آن سرویس فرستاده می‌شود.')
-            : _('صدای محلی نصب نیست؛ install.sh را اجرا کنید.'));
+            : _('صدای محلی دانلود نشده؛ پایین همین صفحه، در «مدل‌های محلی»، دانلودش کن.'));
         let tts = this.env.get('MOUSE_AGENT_TTS', 'piper');
         const speakers = Object.entries(this.voices);
         const rows = {piper: voices.length ? this.voiceRows(voices) : []};
@@ -714,7 +780,172 @@ class Settings {
         };
         show();
         this.keyWatchers.add(show);
+        this.localVoiceGroup(page);
         return page;
+    }
+
+    // ---- local models: downloaded only when wanted --------------------------------------
+
+    // The voice models, each with its own download button.
+    localVoiceGroup(page) {
+        const group = this.group(page, _('مدل‌های محلی'),
+            _('فقط همان‌هایی را که می‌خواهی دانلود کن؛ با نصب دوباره پاک نمی‌شوند و دوباره دانلود نمی‌شوند.'));
+        const names = {
+            whisper: [_('Whisper (شنیدن)'), _('صدا را روی همین کامپیوتر به متن تبدیل می‌کند')],
+            g2p: [_('تلفظ فارسی (GE2PE)'), _('مصوت‌های کوتاه و کسرهٔ اضافه را درست می‌خواند')],
+        };
+        this.localModels().then(items => {
+            for (const id of items.keys()) {
+                if (id.startsWith('ollama:'))
+                    continue;
+                let [title, subtitle] = names[id] ?? [];
+                if (id.startsWith('piper:')) {
+                    const [label, gender] = Config.voiceName(id.slice(6));
+                    title = _('صدای {name}', {name: _(label)});
+                    subtitle = id.slice(6).startsWith('en_') ? _('انگلیسی') : _('فارسی');
+                    subtitle += ` · ${{female: _('زن'), male: _('مرد')}[gender] ?? _('نامشخص')}`;
+                }
+                const row = new Adw.ActionRow({title, subtitle, use_markup: false});
+                const box = new Gtk.Box({spacing: 6});
+                row.add_suffix(box);
+                this.downloadControl(id, row, subtitle, box);
+                group.add(row);
+            }
+        }).catch(e => this.toast(e.message));
+    }
+
+    // The local models there are, by id: {size, installed, ready}. Asked once, again after a change.
+    localModels(fresh = false) {
+        if (!this.localList || fresh) {
+            const names = Object.values(this.models()).filter(m => Config.isLocal(m) && m.model).map(m => m.model);
+            this.localList = run(Config.PYTHON, DOWNLOADS, 'list', ...new Set(names)).then(({ok, out}) => {
+                if (!ok)
+                    throw new Error(_('فهرست مدل‌های محلی را نشد خواند'));
+                return new Map(JSON.parse(out).map(item => [item.id, item]));
+            });
+        }
+        return this.localList;
+    }
+
+    // MB as the user reads it.
+    size(mb) {
+        return mb >= 1000 ? _('{n} گیگابایت', {n: digits((mb / 1000).toFixed(1)).replace('.', isEnglish() ? '.' : '٫')})
+            : _('{n} مگابایت', {n: digits(mb)});
+    }
+
+    // On a local model's row: a button to download it, to stop the download, or to delete it,
+    // and its state after the row's own subtitle.
+    downloadControl(id, row, subtitle, box) {
+        const bar = new Gtk.ProgressBar({valign: Gtk.Align.CENTER, width_request: 90, visible: false});
+        const button = this.iconButton('folder-download-symbolic', '', () => {
+            const running = this.getting.get(id);
+            if (running)
+                running.process.force_exit();
+            else if (item?.installed)
+                this.removeLocal(id, row.title);
+            else
+                this.download(id);
+        });
+        box.append(bar);
+        box.append(button);
+        box.visible = false;
+        let item = null;
+        const show = () => {
+            const running = this.getting.get(id);
+            box.visible = !!item;
+            if (!item)
+                return;
+            bar.visible = !!running;
+            if (running?.fraction !== undefined)
+                bar.fraction = running.fraction;
+            let state;
+            if (running) {
+                [button.icon_name, button.tooltip_text, state] = ['process-stop-symbolic', _('توقف دانلود'), _('در حال دانلود…')];
+            } else if (item.installed) {
+                [button.icon_name, button.tooltip_text, state] = ['user-trash-symbolic', _('پاک کردن از دیسک'), _('دانلود شده')];
+            } else {
+                button.icon_name = 'folder-download-symbolic';
+                button.tooltip_text = item.size ? _('دانلود ({size})', {size: this.size(item.size)}) : _('دانلود');
+                state = item.size ? _('دانلود نشده · {size}', {size: this.size(item.size)}) : _('دانلود نشده');
+            }
+            button.sensitive = !!running || item.ready;
+            if (!item.ready && !running)
+                state = id.startsWith('ollama:') ? _('سرور Ollama روشن نیست') : _('اول uv را نصب کن و install.sh را دوباره اجرا کن');
+            row.subtitle = [subtitle, state].filter(x => x).join(' · ');
+        };
+        const refresh = () => this.localModels().then(items => {
+            item = items.get(id) ?? null;
+            show();
+        }).catch(() => {});
+        this.downloadViews.set(id, {refresh, show, bar});
+        refresh();
+    }
+
+    async download(id) {
+        const process = Gio.Subprocess.new([Config.PYTHON, DOWNLOADS, 'get', id],
+            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE);
+        const running = {process};
+        this.getting.set(id, running);
+        const view = () => this.downloadViews.get(id)?.show();
+        view();
+        // Whisper and the voices tell no fraction: the bar moves to and fro meanwhile.
+        const pulse = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+            if (running.fraction === undefined)
+                this.downloadViews.get(id)?.bar.pulse();
+            return GLib.SOURCE_CONTINUE;
+        });
+        const lines = new Gio.DataInputStream({base_stream: process.get_stdout_pipe(), close_base_stream: true});
+        let last = '';
+        try {
+            for (let line; ([line] = await lines.read_line_async(GLib.PRIORITY_DEFAULT, null)) && line !== null;) {
+                const text = new TextDecoder().decode(line).split('\r').pop().trim();
+                const progress = text.match(/^PROGRESS ([\d.]+)$/);
+                if (progress) {
+                    running.fraction = Number(progress[1]);
+                    view();
+                } else if (text) {
+                    last = text;
+                }
+            }
+            await process.wait_async(null);
+        } catch (e) {
+            last = e.message;
+        }
+        GLib.source_remove(pulse);
+        this.getting.delete(id);
+        if (process.get_if_signaled())
+            this.toast(_('دانلود متوقف شد'));
+        else if (process.get_successful())
+            this.toast(id.startsWith('piper:') ? _('دانلود شد؛ برای انتخابش، تنظیمات را دوباره باز کن') : _('دانلود شد'));
+        else
+            this.toast(_('دانلود نشد: {error}', {error: last.slice(-160)}));
+        this.localChanged(id);
+    }
+
+    removeLocal(id, title) {
+        const dialog = new Adw.AlertDialog({
+            heading: _('{name} پاک شود؟', {name: title}),
+            body: _('از دیسک پاک می‌شود؛ هر وقت خواستی دوباره دانلودش کن.'),
+        });
+        dialog.add_response('cancel', _('انصراف'));
+        dialog.add_response('remove', _('پاک کن'));
+        dialog.set_response_appearance('remove', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.connect('response', async (_d, response) => {
+            if (response !== 'remove')
+                return;
+            const {ok, out} = await run(Config.PYTHON, DOWNLOADS, 'remove', id);
+            this.toast(ok ? _('پاک شد') : _('پاک نشد: {error}', {error: out}));
+            this.localChanged(id);
+        });
+        dialog.present(this.window);
+    }
+
+    // A local model came or went: the rows show it, and the service finds it after a restart.
+    localChanged(id) {
+        this.localModels(true).catch(() => {});
+        this.downloadViews.forEach(view => view.refresh());
+        if (!id.startsWith('ollama:'))
+            this.changed();
     }
 
     // An online speaker's model, when it has several, and voice, with a button to hear them.
@@ -727,7 +958,8 @@ class Settings {
             rows.push(this.speakerVoiceRow(id, service, voiceKey, voices, voices[0][0], _('صدا')));
         const {voices_en: voicesEn, voice_setting_en: keyEn} = service;
         if (english && voicesEn?.length && keyEn)
-            rows.push(this.speakerVoiceRow(id, service, keyEn, voicesEn, englishDefault(voicesEn, this.env), _('صدای انگلیسی'), true));
+            rows.push(this.englishFollowsGender(keyEn, () => englishDefault(voicesEn, this.env),
+                this.speakerVoiceRow(id, service, keyEn, voicesEn, englishDefault(voicesEn, this.env), _('صدای انگلیسی'), true)));
         return rows;
     }
 
@@ -755,6 +987,12 @@ class Settings {
         return row;
     }
 
+    // An English voice left unchosen follows the gender: its row shows the new default at once.
+    englishFollowsGender(key, fallback, row) {
+        this.watchEnv('MOUSE_AGENT_GENDER', () => row.show(this.env.get(key, fallback())));
+        return row;
+    }
+
     // The local English voice, for English replies.
     englishPiperRow(voices) {
         const key = 'MOUSE_AGENT_PIPER_VOICE_EN';
@@ -769,7 +1007,7 @@ class Settings {
             }
             this.player = Gio.Subprocess.new(['pw-play', voice.sample], Gio.SubprocessFlags.STDERR_SILENCE);
         }));
-        return row;
+        return this.englishFollowsGender(key, () => englishDefault(voices.map(v => [v.id, `(${v.gender === 'male' ? 'مرد' : 'زن'})`]), this.env), row);
     }
 
     voiceRows(voices) {
@@ -797,6 +1035,17 @@ class Settings {
             filling = false;
         };
         fill(current.gender);
+        // The gender on the character page may change the voice while this page is open.
+        this.watchEnv('MOUSE_AGENT_PIPER_VOICE', () => {
+            const voice = voices.find(v => v.id === this.env.get('MOUSE_AGENT_PIPER_VOICE', 'fa_IR-gyro-medium'));
+            if (!voice || voice === current)
+                return;
+            current = voice;
+            filling = true;
+            gender.show(voice.gender);
+            filling = false;
+            fill(voice.gender);
+        });
         row.connect('notify::selected', () => {
             if (!filling && shown[row.selected] && shown[row.selected] !== current)
                 pick(shown[row.selected]);
@@ -820,19 +1069,21 @@ class Settings {
     // local voice and every online one. Returns the names of the new voices.
     matchVoices(gender) {
         const word = {male: 'مرد', female: 'زن'}[gender];
-        const changed = [];
+        const changed = [], keys = [];
         const piper = Config.loadVoices();
         const now = piper.find(v => v.id === this.env.get('MOUSE_AGENT_PIPER_VOICE', 'fa_IR-gyro-medium'));
         const local = piper.find(v => v.gender === gender);
         if (local && now?.gender !== gender) {
             this.env.set('MOUSE_AGENT_PIPER_VOICE', local.id);
             changed.push(local.label);
+            keys.push('MOUSE_AGENT_PIPER_VOICE');
         }
         const english = Config.loadVoices('en');
         const localEn = english.find(v => v.gender === gender);
         if (localEn && english.find(v => v.id === this.env.get('MOUSE_AGENT_PIPER_VOICE_EN', ''))?.gender !== gender) {
             this.env.set('MOUSE_AGENT_PIPER_VOICE_EN', localEn.id);
             changed.push(localEn.label);
+            keys.push('MOUSE_AGENT_PIPER_VOICE_EN');
         }
         const lists = Object.values(this.voices).flatMap(s => [
             {voices: s.voices, voice_setting: s.voice_setting},
@@ -846,8 +1097,10 @@ class Settings {
             if (fit && !(current && of(current))) {
                 this.env.set(key, fit[0]);
                 changed.push(fit[1]);
+                keys.push(key);
             }
         }
+        this.envChanged(...keys); // the voice page shows the new voices at once
         return changed;
     }
 
@@ -877,14 +1130,18 @@ class Settings {
     modelsPage() {
         const page = this.page(_('مدل‌ها'), 'applications-science-symbolic');
 
-        this.modelGroup = this.group(page, _('مدل‌ها'), _('محلی (Ollama) یا هر سرویس سازگار با OpenAI. برای تنظیم، روی هرکدام بزن.'));
-        this.modelGroup.set_header_suffix(this.iconButton('list-add-symbolic', _('مدل جدید'), () => this.addModel()));
+        this.defaultGroup = this.group(page, '');
+        this.refreshDefaultModel();
+
+        this.modelGroup = this.group(page, _('مدل‌ها'), _('محلی (Ollama) یا هر سرویس سازگار با OpenAI.'));
         this.modelRows = [];
+        this.addModelRow = new Adw.ButtonRow({title: _('مدل جدید'), start_icon_name: 'list-add-symbolic'});
+        this.addModelRow.connect('activated', () => this.addModel());
         this.showModels();
 
-        const claude = this.group(page, 'Claude', _('آنلاین، با اشتراک Claude Code؛ کلید لازم ندارد. قبل از اجرای دستور فقط وقتی می‌پرسد که درخواستت صوتی باشد.'));
-        claude.add(this.envChoice('MOUSE_AGENT_EFFORT', 'low', _('میزان فکر کردن'), _('بیشتر یعنی دقیق‌تر و کندتر'),
-            ['low', 'medium', 'high', 'xhigh', 'max'].map(e => [e, e])));
+        const claude = this.group(page, 'Claude', _('با اشتراک Claude Code؛ کلید لازم ندارد.'));
+        claude.add(this.envChoice('MOUSE_AGENT_EFFORT', 'low', _('میزان فکر کردن'), _('بیشتر یعنی دقیق‌تر و کندتر'), [
+            ['low', _('کم')], ['medium', _('متوسط')], ['high', _('زیاد')], ['xhigh', _('خیلی زیاد')], ['max', _('حداکثر')]]));
 
         const local = this.group(page, '');
         local.add(this.linkRow(_('حافظهٔ مدل محلی'), _('ماندن در حافظه، کش، طول گفت‌وگو'),
@@ -908,10 +1165,25 @@ class Settings {
     }
 
     showModels() {
+        if (!this.modelGroup)
+            return;
         this.modelRows.forEach(r => this.modelGroup.remove(r));
-        this.modelRows = Object.entries(this.models()).map(([name, model]) => this.linkRow(name,
-            `${Config.isLocal(model) ? _('محلی') : _('آنلاین')} · ${model.model ?? ''}`, page => this.fillModel(page, name)));
+        this.modelGroup.remove(this.addModelRow);
+        const chosen = this.env.get('MOUSE_AGENT_MODEL', 'sonnet');
+        this.modelRows = Object.entries(this.models()).map(([name, model]) => {
+            const subtitle = [Config.isLocal(model) ? _('محلی') : _('آنلاین'), model.model ?? '',
+                ...name.toLowerCase() === chosen ? [_('پیش‌فرض')] : []].filter(x => x).join(' · ');
+            // A local model is downloaded from here, only when wanted.
+            const local = Config.isLocal(model) && model.model;
+            const box = local ? new Gtk.Box({spacing: 6}) : null;
+            const row = this.linkRow(name, subtitle, page => this.fillModel(page, name),
+                Config.isLocal(model) ? 'computer-symbolic' : 'network-server-symbolic', box);
+            if (local)
+                this.downloadControl(`ollama:${model.model}`, row, subtitle, box);
+            return row;
+        });
         this.modelRows.forEach(r => this.modelGroup.add(r));
+        this.modelGroup.add(this.addModelRow);
     }
 
     fillModel(page, name) {
@@ -962,7 +1234,7 @@ class Settings {
         const server = this.group(page, _('مدل و سرور'));
         text(server, _('شناسهٔ مدل'), 'model');
         text(server, _('نشانی سرور'), 'base_url');
-        server.add(this.entry(_('مدل‌های جایگزین وقتی شلوغ است (با ویرگول جدا کن)'), (model.fallbacks ?? []).join(', '), value => {
+        server.add(this.entry(_('مدل‌های جایگزین وقت شلوغی (با ویرگول)'), (model.fallbacks ?? []).join(', '), value => {
             const ids = value.split(/[,،\s]+/).filter(id => id);
             this.updateModel(name, m => {
                 if (ids.length)
@@ -1071,19 +1343,22 @@ class Settings {
 
     characterPage() {
         const page = this.page(_('شخصیت'), 'avatar-default-symbolic');
-        const who = this.group(page, _('مرد یا زن'),
-            _('مرد: رک‌تر و کم‌حرف‌تر، گوی بزرگ‌تر و آبی تیره با حرکت آرام. زن: گرم‌تر و پراحساس‌تر، گوی ظریف‌تر و صورتی با برق کوچک.'));
-        who.add(this.choice(_('جنسیت'), _('صدا هم با آن جور می‌شود'), [['', _('نامشخص')], ['male', _('مرد')], ['female', _('زن')]],
+        const who = this.group(page, _('مرد یا زن'), _('رفتار، شکل گوی و صدا با آن جور می‌شود.'));
+        const genderText = {'': _('معمولی، بدون جنسیت'), male: _('رک و کم‌حرف؛ گوی بزرگ‌تر و آبی'), female: _('گرم و پراحساس؛ گوی ظریف‌تر و صورتی')};
+        const genderRow = this.choice(_('جنسیت'), genderText[this.env.get('MOUSE_AGENT_GENDER')] ?? '', [['', _('نامشخص')], ['male', _('مرد')], ['female', _('زن')]],
             this.env.get('MOUSE_AGENT_GENDER'), value => {
+                genderRow.subtitle = genderText[value];
                 this.env.set('MOUSE_AGENT_GENDER', value || null);
+                this.envChanged('MOUSE_AGENT_GENDER');
                 const matched = value ? this.matchVoices(value) : [];
                 if (matched.length)
                     this.toast(_('صدا عوض شد: {list}', {list: matched.map(m => _(m)).join(_('، '))}));
                 this.changed();
-            }));
+            });
+        who.add(genderRow);
         this.characterGroup(page);
 
-        const alone = this.group(page, _('حرف زدن خودجوش'), _('وقتی خودش چیزی را می‌بیند و می‌گوید، مثل کم شدن باتری.'));
+        const alone = this.group(page, _('حرف زدن خودجوش'), _('وقتی خودش چیزی می‌بیند و می‌گوید، مثل کم شدن باتری.'));
         const on = this.envSwitch('MOUSE_AGENT_LIFE', '1', _('خودش هم حرف بزند'), '');
         const rest = [
             this.envSwitch('MOUSE_AGENT_LIFE_VOICE', '1', _('با صدا بگوید'), _('خاموش: فقط نوشته')),

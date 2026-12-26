@@ -11,7 +11,7 @@ daemon starts it as a child process and talks JSON lines over stdin/stdout; the
 models stay loaded between requests. Everything runs locally.
 
     voice.py serve <models dir>      the daemon's worker
-    voice.py download <models dir>   fetch the models (install.sh does this)
+    voice.py download <models dir> [part ...]   fetch the models (the settings' download buttons)
     voice.py samples <models dir>    record a sample of each Persian voice
 """
 
@@ -126,33 +126,45 @@ def whisper_dir(root):
     return root / "whisper" / WHISPER
 
 
-def download(root):
-    from faster_whisper.utils import download_model
+def download(root, parts=()):
+    """Fetches the models: all of them, or only the parts named ("whisper", "g2p", or a voice's
+    file name such as fa_IR-gyro-medium). The settings' download buttons fetch one at a time."""
     from huggingface_hub import hf_hub_download
 
-    try:  # the Persian phonemizer, cached by Hugging Face
-        from transformers import AutoTokenizer, T5ForConditionalGeneration
-        print(f"g2p {G2P_REPO}", flush=True)
-        AutoTokenizer.from_pretrained(G2P_REPO)
-        T5ForConditionalGeneration.from_pretrained(G2P_REPO)
-        hf_hub_download(*NORMALIZER)
-    except ImportError:
-        pass
+    every = not parts
+    if every or "g2p" in parts:
+        try:  # the Persian phonemizer, cached by Hugging Face
+            from transformers import AutoTokenizer, T5ForConditionalGeneration
+            print(f"g2p {G2P_REPO}", flush=True)
+            AutoTokenizer.from_pretrained(G2P_REPO)
+            T5ForConditionalGeneration.from_pretrained(G2P_REPO)
+            hf_hub_download(*NORMALIZER)
+        except ImportError:
+            if not every:
+                raise
     target = whisper_dir(root)
-    if not (target / "model.bin").exists():
+    if (every or "whisper" in parts) and not (target / "model.bin").exists():
+        from faster_whisper.utils import download_model
         print(f"whisper {WHISPER} → {target}", flush=True)
         download_model(WHISPER, output_dir=str(target))
     # Through a temporary folder: Hugging Face's file locks hang on NTFS, where deps/ may be.
     with tempfile.TemporaryDirectory() as tmp:
-        for repo, path in [*((PIPER_REPO, p) for p in VOICES.values()), *MORE_VOICES.values()]:
+        for name, (repo, path) in piper_voices().items():
+            if not every and name not in parts:
+                continue
             for suffix in (".onnx", ".onnx.json"):
-                name = Path(path).name + suffix
-                if not (root / "piper" / name).exists():
-                    print(f"piper {name}", flush=True)
+                if not (root / "piper" / (name + suffix)).exists():
+                    print(f"piper {name + suffix}", flush=True)
                     file = hf_hub_download(repo, path + suffix, local_dir=tmp)
                     (root / "piper").mkdir(parents=True, exist_ok=True)
-                    shutil.move(file, root / "piper" / name)
-    samples(root)
+                    shutil.move(file, root / "piper" / (name + suffix))
+    if every or any(p in piper_voices() for p in parts):
+        samples(root)
+
+
+def piper_voices():
+    """Every Piper voice there is to download: file name -> (repo, path in it)."""
+    return {Path(p).name: (PIPER_REPO, p) for p in VOICES.values()} | MORE_VOICES
 
 
 def samples(root):
@@ -404,6 +416,10 @@ def serve(root):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("serve", "download", "samples"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("serve", "download", "samples") \
+            or len(sys.argv) > 3 and sys.argv[1] != "download":
         sys.exit(__doc__)
-    {"serve": serve, "download": download, "samples": samples}[sys.argv[1]](Path(sys.argv[2]))
+    if sys.argv[1] == "download":
+        download(Path(sys.argv[2]), sys.argv[3:])
+    else:
+        {"serve": serve, "samples": samples}[sys.argv[1]](Path(sys.argv[2]))

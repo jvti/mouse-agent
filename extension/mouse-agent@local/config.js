@@ -175,6 +175,9 @@ const VOICES = {
     'en_US-ryan-medium': ['Ryan', 'male'],
 };
 
+// A voice's name and who speaks: [label, 'female' | 'male' | 'other'].
+export const voiceName = id => VOICES[id] ?? [id, 'other'];
+
 // lang: "fa" for the Persian ones, "en" for the English ones.
 export function loadVoices(lang = 'fa') {
     const folder = GLib.build_filenamev([APP_DIR, 'voice-models', 'piper']);
